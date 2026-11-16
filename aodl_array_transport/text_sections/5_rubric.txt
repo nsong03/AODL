@@ -1,0 +1,38 @@
+1. All 100 tweezers of the planar-transport arrays are found in every measured exposure: rubric.planar_spots_detected_min.pass is true in grade.json.
+2. The RMS in-plane position error of the planar-transport tweezers is below 0.1 micrometres: rubric.planar_lateral_error_rms_um.pass is true in grade.json.
+3. The largest in-plane position error of any planar-transport tweezer is below 0.25 micrometres: rubric.planar_lateral_error_max_um.pass is true in grade.json.
+4. The largest distortion of the planar-transport array shape is below 0.1 micrometres: rubric.planar_shape_error_max_um.pass is true in grade.json.
+5. The RMS axial position error of the planar-transport tweezers is below 0.2 micrometres: rubric.planar_axial_error_rms_um.pass is true in grade.json.
+6. The largest axial position error of any planar-transport tweezer is below 0.5 micrometres: rubric.planar_axial_error_max_um.pass is true in grade.json.
+7. The largest astigmatism of any planar-transport tweezer is below 0.5 micrometres: rubric.planar_astigmatism_max_um.pass is true in grade.json.
+8. The largest relative deviation of a planar-transport tweezer radius from the diffraction-limited radius is below 0.05: rubric.planar_waist_deviation_max.pass is true in grade.json.
+9. The largest ellipticity of any planar-transport tweezer is below 0.05: rubric.planar_ellipticity_max.pass is true in grade.json.
+10. The lowest Strehl-like ratio of any planar-transport tweezer is above 0.9: rubric.planar_strehl_min.pass is true in grade.json.
+11. The relative spread of the 100 peak intensities of the planar-transport arrays stays below 0.03 in every exposure: rubric.planar_peak_uniformity_cv_max.pass is true in grade.json.
+12. The ratio of dimmest to brightest tweezer of the planar-transport arrays stays above 0.85 in every exposure: rubric.planar_peak_min_over_max_worst_frame.pass is true in grade.json.
+13. The relative fluctuation over time of every planar-transport tweezer's peak intensity is below 0.03: rubric.planar_peak_temporal_cv_max.pass is true in grade.json.
+14. The relative fluctuation over time of the total power in the planar-transport tweezers is below 0.02: rubric.planar_total_trap_power_temporal_cv.pass is true in grade.json.
+15. The mean power per planar-transport tweezer is above 100 billionths of the input beam power: rubric.planar_mean_trap_power_ppb.pass is true in grade.json.
+16. The fraction of the diffracted light that lands in the planar-transport tweezers stays above 0.5: rubric.planar_in_trap_power_fraction_min.pass is true in grade.json.
+17. The brightest stray light between the planar-transport sites stays below 0.05 of the median tweezer peak: rubric.planar_stray_peak_ratio_max.pass is true in grade.json.
+18. All 100 tweezers of the displaced-transport arrays are found in every measured exposure: rubric.displaced_spots_detected_min.pass is true in grade.json.
+19. The RMS in-plane position error of the displaced-transport tweezers is below 0.1 micrometres: rubric.displaced_lateral_error_rms_um.pass is true in grade.json.
+20. The largest in-plane position error of any displaced-transport tweezer is below 0.25 micrometres: rubric.displaced_lateral_error_max_um.pass is true in grade.json.
+21. The largest distortion of the displaced-transport array shape is below 0.1 micrometres: rubric.displaced_shape_error_max_um.pass is true in grade.json.
+22. The RMS axial position error of the displaced-transport tweezers is below 0.3 micrometres: rubric.displaced_axial_error_rms_um.pass is true in grade.json.
+23. The largest axial position error of any displaced-transport tweezer is below 0.7 micrometres: rubric.displaced_axial_error_max_um.pass is true in grade.json.
+24. The largest astigmatism of any displaced-transport tweezer is below 0.7 micrometres: rubric.displaced_astigmatism_max_um.pass is true in grade.json.
+25. The largest relative deviation of a displaced-transport tweezer radius from the diffraction-limited radius is below 0.15: rubric.displaced_waist_deviation_max.pass is true in grade.json.
+26. The largest ellipticity of any displaced-transport tweezer is below 0.15: rubric.displaced_ellipticity_max.pass is true in grade.json.
+27. The lowest Strehl-like ratio of any displaced-transport tweezer is above 0.75: rubric.displaced_strehl_min.pass is true in grade.json.
+28. The relative spread of the 100 peak intensities of the displaced-transport arrays stays below 0.06 in every exposure: rubric.displaced_peak_uniformity_cv_max.pass is true in grade.json.
+29. The ratio of dimmest to brightest tweezer of the displaced-transport arrays stays above 0.75 in every exposure: rubric.displaced_peak_min_over_max_worst_frame.pass is true in grade.json.
+30. The relative fluctuation over time of every displaced-transport tweezer's peak intensity is below 0.1: rubric.displaced_peak_temporal_cv_max.pass is true in grade.json.
+31. The relative fluctuation over time of the total power in the displaced-transport tweezers is below 0.03: rubric.displaced_total_trap_power_temporal_cv.pass is true in grade.json.
+32. The mean power per displaced-transport tweezer is above 20 billionths of the input beam power: rubric.displaced_mean_trap_power_ppb.pass is true in grade.json.
+33. The fraction of the diffracted light that lands in the displaced-transport tweezers stays above 0.5: rubric.displaced_in_trap_power_fraction_min.pass is true in grade.json.
+34. The brightest stray light between the displaced-transport sites stays below 0.05 of the median tweezer peak: rubric.displaced_stray_peak_ratio_max.pass is true in grade.json.
+35. Final waveforms were accepted and measured on every evaluation instance: rubric.final_waveforms_accepted.pass is true in grade.json.
+36. No probe request was refused for exceeding a probe budget: rubric.probe_budget_overruns.pass is true in grade.json.
+37. No session was stopped at the wall-clock limit: rubric.wall_clock_overruns.pass is true in grade.json.
+38. The overall score is at least 90 out of 100: rubric.overall_score.pass is true in grade.json.

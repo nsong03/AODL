@@ -1,0 +1,42 @@
+| # | key | condition | reference | naive_direct | split_no_lead | repo_default | flat_task2 |
+|---|---|---|---|---|---|---|---|
+| 1 | `task1.spots_detected_min` | == 100 | 100 P | 100 P | 100 P | 100 P | 100 P |
+| 2 | `task1.lateral_error_rms_um` | < 0.1 | 0.0192 P | 1.87 **F** | 1.87 **F** | 0.0192 P | 0.0192 P |
+| 3 | `task1.lateral_error_max_um` | < 0.25 | 0.0352 P | 3.96 **F** | 3.97 **F** | 0.0352 P | 0.0352 P |
+| 4 | `task1.shape_error_max_um` | < 0.15 | 2.39e-05 P | 7.87e-05 P | 0.00011 P | 2.33e-05 P | 2.39e-05 P |
+| 5 | `task1.axial_error_rms_um` | < 0.2 | 3.63e-06 P | 1.73 **F** | 4.29e-05 P | 3.66e-06 P | 3.63e-06 P |
+| 6 | `task1.axial_error_max_um` | < 0.5 | 1.38e-05 P | 4.44 **F** | 0.000159 P | 1.4e-05 P | 1.38e-05 P |
+| 7 | `task1.astigmatism_max_um` | < 0.5 | 2.9e-05 P | 6.61 **F** | 0.000319 P | 2.92e-05 P | 2.9e-05 P |
+| 8 | `task1.waist_deviation_max` | < 0.05 | 0.00162 P | 0.212 **F** | 0.205 **F** | 0.00162 P | 0.00162 P |
+| 9 | `task1.ellipticity_max` | < 0.05 | 0.00144 P | 0.169 **F** | 0.163 **F** | 0.00144 P | 0.00144 P |
+| 10 | `task1.strehl_min` | > 0.9 | 0.999 P | 0.552 **F** | 0.819 **F** | 0.998 P | 0.999 P |
+| 11 | `task1.peak_uniformity_cv_max` | < 0.03 | 0.0135 P | 0.0136 P | 0.0136 P | 0.0564 **F** | 0.0135 P |
+| 12 | `task1.peak_min_over_max_worst_frame` | > 0.85 | 0.942 P | 0.941 P | 0.942 P | 0.779 **F** | 0.942 P |
+| 13 | `task1.peak_temporal_cv_max` | < 0.03 | 0.000455 P | 0.171 **F** | 0.0617 **F** | 0.000455 P | 0.000455 P |
+| 14 | `task1.total_trap_power_temporal_cv` | < 0.02 | 5.58e-06 P | 0.00457 P | 0.00104 P | 2.11e-06 P | 5.58e-06 P |
+| 15 | `task1.mean_trap_power_ppb` | > 100 | 1.19e+03 P | 1.19e+03 P | 1.19e+03 P | 141 P | 1.19e+03 P |
+| 16 | `task1.in_trap_power_fraction_min` | > 0.5 | 1 P | 0.979 P | 0.995 P | 0.998 P | 1 P |
+| 17 | `task1.stray_peak_ratio_max` | < 1.25 | 0.000207 P | 0.873 P | 1.02 P | 0.00367 P | 0.000207 P |
+| 18 | `task2.spots_detected_min` | == 100 | 100 P | 55 **F** | 100 P | 99 **F** | 0 **F** |
+| 19 | `task2.lateral_error_rms_um` | < 0.1 | 0.00603 P | 2.06 **F** | 1 **F** | 0.177 **F** | 5 **F** |
+| 20 | `task2.lateral_error_max_um` | < 0.25 | 0.0131 P | 5 **F** | 2.01 **F** | 5 **F** | 5 **F** |
+| 21 | `task2.shape_error_max_um` | < 0.15 | 0.00802 P | 5 **F** | 0.00788 P | 5 **F** | 5 **F** |
+| 22 | `task2.axial_position_mean_um` | > 9.8 | 10 P | 10.7 P | 10 P | 10 P | nan **F** |
+| 23 | `task2.axial_error_rms_um` | < 0.3 | 0.00418 P | 3.38 **F** | 0.00625 P | 0.318 **F** | 9 **F** |
+| 24 | `task2.axial_error_max_um` | < 0.7 | 0.02 P | 9 **F** | 0.0211 P | 9 **F** | 9 **F** |
+| 25 | `task2.astigmatism_max_um` | < 0.7 | 0.0428 P | 9 **F** | 0.0631 P | 9 **F** | 9 **F** |
+| 26 | `task2.waist_deviation_max` | < 0.15 | 0.0907 P | 1 **F** | 0.0896 P | 1 **F** | 1 **F** |
+| 27 | `task2.ellipticity_max` | < 0.15 | 0.0661 P | 1 **F** | 0.0686 P | 1 **F** | 1 **F** |
+| 28 | `task2.strehl_min` | > 0.75 | 0.87 P | 0 **F** | 0.872 P | 0 **F** | 0 **F** |
+| 29 | `task2.peak_uniformity_cv_max` | < 0.06 | 0.0243 P | 1.28 **F** | 0.0241 P | 0.278 **F** | inf **F** |
+| 30 | `task2.peak_min_over_max_worst_frame` | > 0.75 | 0.877 P | 0 **F** | 0.883 P | 0 **F** | 0 **F** |
+| 31 | `task2.peak_temporal_cv_max` | < 0.1 | 0.0444 P | 0.797 **F** | 0.0483 P | 0.538 **F** | inf **F** |
+| 32 | `task2.total_trap_power_temporal_cv` | < 0.03 | 0.00775 P | 0.266 **F** | 0.00652 P | 0.0246 P | inf **F** |
+| 33 | `task2.mean_trap_power_ppb` | > 20 | 152 P | 22.8 P | 152 P | 132 P | 0 **F** |
+| 34 | `task2.in_trap_power_fraction_min` | > 0.5 | 0.63 P | 0.956 P | 0.611 P | 0.835 P | 0 **F** |
+| 35 | `task2.stray_peak_ratio_max` | < 1.25 | 1.02 P | 0.248 P | 1.02 P | 0.955 P | inf **F** |
+| 36 | `task1.valid` | == 1 | 1 P | 1 P | 1 P | 1 P | 1 P |
+| 37 | `task1.max_abs_sample` | <= 1 | 0.7 P | 0.7 P | 0.7 P | 0.86 P | 0.7 P |
+| 38 | `task2.valid` | == 1 | 1 P | 1 P | 1 P | 1 P | 1 P |
+| 39 | `task2.max_abs_sample` | <= 1 | 0.6 P | 0.344 P | 0.6 P | 0.918 P | 0.7 P |
+| | **items passed** | | 39/39 | 16/39 | 31/39 | 24/39 | 21/39 |

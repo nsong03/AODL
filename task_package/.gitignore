@@ -1,0 +1,3 @@
+# regenerable with reference_solution/make_reference.py and make_baselines.py
+*.npz
+__pycache__/

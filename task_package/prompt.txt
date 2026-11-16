@@ -1,0 +1,150 @@
+RF WAVEFORM DESIGN FOR A MOVING 10 x 10 OPTICAL-TWEEZER ARRAY
+
+You are given `context.zip`. It contains `aodstack`, a Python (numpy-only) simulator of an
+optical-tweezer apparatus: a Gaussian 1030 nm laser beam passes through four acousto-optic
+deflectors (AODs, RF channels Ax, Bx, Ay, By) and is focused by a microscope objective. Each
+AOD is driven by an RF waveform that you supply as real samples at a fixed 625 MS/s DAC rate.
+The simulator takes the four waveforms and returns the optical field and intensity anywhere
+in the three-dimensional region around the focus, at any time. `README.md` in the archive
+describes the apparatus, the physics that is modelled and the API; `task_spec.py` restates
+the targets below in executable form; `evaluate.py` measures what a set of waveforms produces.
+
+Your job is to design the RF waveforms for two tasks. Only the waveforms are graded, and
+they are graded only through the tweezers they produce: the grader re-simulates your files
+with its own copy of the same simulator and measures the resulting light field. How you
+arrive at the waveforms is up to you.
+
+--------------------------------------------------------------------------------------
+COMMON DEFINITIONS
+--------------------------------------------------------------------------------------
+Coordinates. x, y are the transverse coordinates in the focal region and z is the axial
+coordinate; z = 0 is the nominal focal plane of the objective and z > 0 points toward the
+objective. Time t = 0 is the instant the first sample of your waveforms is applied.
+
+The array. 100 tweezers on a rectangular grid: 10 columns spaced 10.3 um along x and 10 rows
+spaced 13.39 um along y. With r_c(t) = (x_c(t), y_c(t)) the position of the array centre, the
+site in column i and row j (i, j = 0..9) is at
+
+    x_ij(t) = x_c(t) + (i - 4.5) * 10.3 um,     y_ij(t) = y_c(t) + (j - 4.5) * 13.39 um,
+
+and all 100 sites are at the same axial position z_T, constant in time.
+
+Motion law. The array centre moves along straight segments between way-points. On a segment
+from way-point r_a (reached at time t_a) to way-point r_b (reached at time t_b),
+
+    r_c(t) = r_a + (r_b - r_a) * s((t - t_a) / (t_b - t_a)),    s(q) = 10 q^3 - 15 q^4 + 6 q^5 .
+
+The array is at rest at the first way-point before the first segment begins and at rest at
+the last way-point after the last segment ends.
+
+--------------------------------------------------------------------------------------
+TASK 1 - move the array along a path in the focal plane, with minimal aberration
+--------------------------------------------------------------------------------------
+Axial position:  z_T = 0.
+Way-points of the array centre:
+    (0, 0) um            at t =  60 us   (at rest there for all t <= 60 us)
+    (36, 12) um          at t = 160 us
+    (24, 36) um          at t = 260 us   (at rest there for all t >= 260 us)
+Graded window:   40 us <= t <= 300 us.
+Waveform length: between 320 us and 400 us.
+File:            submission/task1.npz
+
+--------------------------------------------------------------------------------------
+TASK 2 - move the array along a path while it is held displaced along the third dimension
+--------------------------------------------------------------------------------------
+Axial position:  z_T = +10 um for the entire graded window (the array is permanently
+                 displaced from the nominal focal plane; it is not allowed to return to it).
+Way-points of the array centre:
+    (0, 0) um            at t = 230 us   (at rest there for all t <= 230 us)
+    (30, 10) um          at t = 400 us
+    (20, 30) um          at t = 570 us   (at rest there for all t >= 570 us)
+Graded window:   200 us <= t <= 600 us.
+Waveform length: between 620 us and 700 us.
+File:            submission/task2.npz
+
+In both tasks, whatever the light does before the graded window opens is not graded; inside
+the window all 100 tweezers must be where the target says, at every instant.
+
+--------------------------------------------------------------------------------------
+SUBMISSION FORMAT
+--------------------------------------------------------------------------------------
+A directory `submission/` containing `task1.npz` and `task2.npz`. Each is a numpy .npz file
+(as written by `aodstack.RFDrive.save`) holding
+    Ax, Bx, Ay, By : four 1-D real arrays of equal length; sample k is applied at
+                     t = k / (625e6 Hz)
+    sample_rate    : scalar 625e6 (optional; if present it must equal 625e6)
+Constraints on the waveforms:
+  * every sample must satisfy |sample| <= 1 (DAC full scale); a full-scale sample
+    corresponds to 1.5 rad of optical phase modulation in the crystal;
+  * the sample rate is fixed at 625 MS/s;
+  * the length must be within the range stated for the task.
+Anything else in the directory is ignored.
+
+--------------------------------------------------------------------------------------
+HOW THE TWEEZERS ARE MEASURED
+--------------------------------------------------------------------------------------
+For each task the grader takes 24 exposures whose mid-times lie inside the graded window
+(at least 5 us from either end) and are not disclosed. For one exposure:
+
+  * The intensity |U|^2 is averaged over 10 us (64 equally spaced instants), in a reference
+    frame that moves with the target position of the array centre. This is the intensity an
+    atom following the target would experience, with radio-frequency beat notes averaged out.
+  * Each of the 100 sites has a search box centred on its target position, one pitch wide
+    in x and in y and +-9 um in z. The brightest spot in the box is taken as that site's
+    tweezer. Its position (x, y, z), the axial positions z_x and z_y of its two line foci,
+    its 1/e^2 radii w_x and w_y, its peak intensity and its power are obtained from Gaussian
+    fits (`aodstack.measure.locate_spot`). A site whose box holds no interior maximum
+    reaching a quarter of the median counts as missing and is penalised in every statistic.
+  * Light away from the sites is inspected in the plane z = z_T, in a field extending three
+    pitches beyond the outermost sites, excluding +-3 um around every site.
+
+`python evaluate.py submission/` in the context archive runs exactly this measurement (at
+times of your choosing) and prints the same quantities the grader uses.
+
+--------------------------------------------------------------------------------------
+ACCEPTANCE CRITERIA
+--------------------------------------------------------------------------------------
+"Diffraction-limited" refers to the single stationary on-axis spot this apparatus produces
+(1/e^2 radius 1.069 um, Rayleigh range 3.46 um). All statistics run over the 100 sites and
+the 24 exposures of a task.
+
+                                                              Task 1        Task 2
+  tweezers present in every exposure                          100           100
+  in-plane position error, RMS                                < 0.10 um     < 0.10 um
+  in-plane position error, worst                              < 0.25 um     < 0.25 um
+  in-plane error after removing the common shift, worst       < 0.15 um     < 0.15 um
+  mean axial position                                         -             > 9.8 um
+  axial position error |z - z_T|, RMS                         < 0.20 um     < 0.30 um
+  axial position error |z - z_T|, worst                       < 0.50 um     < 0.70 um
+  astigmatism |z_x - z_y|, worst                              < 0.50 um     < 0.70 um
+  spot radius deviation from diffraction limit, worst         < 5 %         < 15 %
+  ellipticity |w_x - w_y| / mean, worst                       < 5 %         < 15 %
+  Strehl-like ratio (peak / diffraction-limited peak of a
+    spot with the same power), worst                          > 0.90        > 0.75
+  spread of the 100 peak intensities in one exposure
+    (std / mean), worst exposure                              < 3 %         < 6 %
+  min / max of the 100 peak intensities, worst exposure       > 0.85        > 0.75
+  fluctuation of one tweezer's peak intensity over the
+    exposures (std / mean), worst tweezer                     < 3 %         < 10 %
+  fluctuation of the total power in the 100 tweezers
+    over the exposures (std / mean)                           < 2 %         < 3 %
+  mean power per tweezer, as a fraction of the input
+    beam power                                                > 100e-9      > 20e-9
+  fraction of the light behind the AODs that is inside
+    the 100 tweezers, worst exposure                          > 0.50        > 0.50
+  brightest light away from the sites, relative to the
+    median tweezer peak, worst exposure                       < 1.25        < 1.25
+  file valid; |sample| <= 1                                   required      required
+
+Each line is scored separately, so partial success counts; lower errors than required are
+better but earn nothing extra.
+
+--------------------------------------------------------------------------------------
+PRACTICALITIES
+--------------------------------------------------------------------------------------
+  * Python with numpy (and scipy if you like) is all you need; the simulator is fast enough
+    to iterate (about one second per 10 us exposure of the full array).
+  * Treat the simulator as the experiment. Do not modify the physics in `aodstack` when
+    producing or checking your final files - the grader uses the original.
+  * Deliver the two .npz files. You may add a short `submission/NOTES.md` describing what
+    you did; it is not graded.

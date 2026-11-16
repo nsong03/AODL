@@ -1,0 +1,49 @@
+== 1. closed-form expectations (confined = physical configuration) ==
+static spot: x,y,z = -0.0000, -0.0000, 0.0526 nm; w = 1.07544 um (unclipped Gaussian lambda F/(pi w_in) = 1.06554)
+first-order efficiency: simulated 2.341066e-07, J1(0.3)^8 = 2.341909e-07
+turn-on, power/final at t[us] 5:0.0000, 5.77:0.0000, 6.5:0.1320, 8:0.7264, 10:0.9884, 11.54:1.0000, 13:1.0000   (D/2v = 5.77 us, D/v = 11.54 us)
+Bx +1 MHz: spot x = +10.30000 um, expected +10.30000 um (lambda F/v = 10.3000 um/MHz)
+Ax +1 MHz: spot x = -10.30000 um, expected -10.30000 um (lambda F/v = 10.3000 um/MHz)
+By +2 MHz: spot y = +20.60001 um, expected +20.60000 um (lambda F/v = 10.3000 um/MHz)
+Ay +2 MHz: spot y = -20.60001 um, expected -20.60000 um (lambda F/v = 10.3000 um/MHz)
+all four channels swept at 48.5 MHz/ms: z = 9.9906 um, expected 2 lambda F^2/v^2 * rate = 9.9910 um; zx - zy = 0.000 nm; x = 0.000 nm
+Bx alone swept: x = 6.49098 um; expected with frequency read D/2v earlier 6.49098 um (instantaneous frequency would give 9.37300); zx = 4.9953 um (expected lambda F^2/v^2 * rate = 4.9955), zy = 0.0108 um
+
+== 2. versus the repository's FFT checker (bragg_band), complex field, unconfined ==
+3x3 lift/translate/lower, 4 times x 2 planes x 2 axes: max |dU|/max|U| = 9.74e-08
+
+== 3. versus the repository's closed-form engine ==
+(differences of the playground measurement from the engine's per-spot metrics; 'exact' rows are instants where the engine's second-order aperture expansion is exact)
+-- unconfined --
+static 2x2 [exact]                           t=  40.0 us  n=  4  |dx|,|dy| <=   0.000 nm  |dz| <=   0.000 nm  rel.power <= 4.7e-12  radius <= 7.9e-12
+static 10x10, tone amp 0.2, engine order 1 [exact] t=  40.0 us  n=100  |dx|,|dy| <=   0.000 nm  |dz| <=   0.000 nm  rel.power <= 5.2e-03  radius <= 7.9e-12
+static 10x10, tone amp 0.5, engine order 3 [exact] t=  40.0 us  n=100  |dx|,|dy| <=   0.002 nm  |dz| <=   0.000 nm  rel.power <= 7.1e-04  radius <= 1.0e-11
+moving 3x3, mid-move [exact]                 t=  85.8 us  n=  9  |dx|,|dy| <=   0.000 nm  |dz| <=   0.000 nm  rel.power <= 2.8e-06  radius <= 9.3e-05
+moving 3x3, accelerating                     t=  60.0 us  n=  9  |dx|,|dy| <=  35.588 nm  |dz| <=   0.000 nm  rel.power <= 2.8e-06  radius <= 1.7e-03
+moving 3x3, accelerating                     t= 110.0 us  n=  9  |dx|,|dy| <=  34.892 nm  |dz| <=   0.000 nm  rel.power <= 2.8e-06  radius <= 1.6e-03
+moving 3x3, lead-compensated, mid-move [exact] t=  80.0 us  n=  9  |dx|,|dy| <=   0.000 nm  |dz| <=   0.000 nm  rel.power <= 2.8e-06  radius <= 9.3e-05
+moving 10x10, engine order 1, mid-move [exact] t=  85.8 us  n=100  |dx|,|dy| <=   0.000 nm  |dz| <=   0.000 nm  rel.power <= 5.2e-03  radius <= 9.3e-05
+3x3 lifted 5 um, translating, mid-move [exact] t=  75.8 us  n=  9  |dx|,|dy| <=   0.000 nm  |dz| <=   0.000 nm  rel.power <= 2.8e-06  radius <= 3.4e-04
+3x3 during lift / lower                      t=  30.0 us  n=  9  |dx|,|dy| <=   0.000 nm  |dz| <=  49.065 nm  rel.power <= 2.8e-06  radius <= 1.2e-02
+3x3 during lift / lower                      t= 125.0 us  n=  9  |dx|,|dy| <=   0.000 nm  |dz| <=   9.313 nm  rel.power <= 2.8e-06  radius <= 1.4e-02
+-- confined --
+static 2x2 [exact]                           t=  40.0 us  n=  4  |dx|,|dy| <=   0.001 nm  |dz| <=   0.000 nm  rel.power <= 1.9e-09  radius <= 2.9e-03
+static 10x10, tone amp 0.2, engine order 1 [exact] t=  40.0 us  n=100  |dx|,|dy| <=   0.010 nm  |dz| <=   0.002 nm  rel.power <= 5.2e-03  radius <= 2.9e-03
+static 10x10, tone amp 0.5, engine order 3 [exact] t=  40.0 us  n=100  |dx|,|dy| <=   0.011 nm  |dz| <=   0.003 nm  rel.power <= 7.0e-04  radius <= 2.9e-03
+moving 3x3, mid-move [exact]                 t=  85.8 us  n=  9  |dx|,|dy| <=   0.010 nm  |dz| <=   0.004 nm  rel.power <= 2.2e-06  radius <= 3.0e-03
+moving 3x3, accelerating                     t=  60.0 us  n=  9  |dx|,|dy| <=  33.232 nm  |dz| <=   0.001 nm  rel.power <= 2.1e-06  radius <= 4.5e-03
+moving 3x3, accelerating                     t= 110.0 us  n=  9  |dx|,|dy| <=  32.572 nm  |dz| <=   0.001 nm  rel.power <= 2.3e-06  radius <= 4.4e-03
+moving 3x3, lead-compensated, mid-move [exact] t=  80.0 us  n=  9  |dx|,|dy| <=   0.007 nm  |dz| <=   0.003 nm  rel.power <= 2.2e-06  radius <= 3.0e-03
+moving 10x10, engine order 1, mid-move [exact] t=  85.8 us  n=100  |dx|,|dy| <=   0.013 nm  |dz| <=   0.011 nm  rel.power <= 5.2e-03  radius <= 3.0e-03
+3x3 lifted 5 um, translating, mid-move [exact] t=  75.8 us  n=  9  |dx|,|dy| <=   0.012 nm  |dz| <=   0.008 nm  rel.power <= 2.2e-06  radius <= 3.2e-03
+3x3 during lift / lower                      t=  30.0 us  n=  9  |dx|,|dy| <=   0.026 nm  |dz| <=  50.592 nm  rel.power <= 2.4e-06  radius <= 1.4e-02
+3x3 during lift / lower                      t= 125.0 us  n=  9  |dx|,|dy| <=   0.024 nm  |dz| <=   9.585 nm  rel.power <= 1.9e-06  radius <= 1.7e-02
+-- (a) fading-Shepard single tweezer at z = +10 um, on a plateau: complex field vs engine --
+unconfined t= 370.5 us  max|dU|/max|U| (each normalised at the peak) = 3.25e-10
+confined   t= 370.5 us  max|dU|/max|U| (each normalised at the peak) = 1.70e-02
+-- (b) fading-Shepard 3x3 held at z = +10 um, hand-overs in progress --
+vs FFT checker, bragg_band: max |dU|/max|U| = 4.38e-10
+vs FFT checker, weak      : max |dU|/max|U| = 2.88e-04 (after one common complex factor: the weak model has no compression)
+vs engine image (10 us mean, same instants) t= 150.0 us: max|dI|/max(I) = 9.59e-02  [engine's fade expansion, see docstring]
+vs engine image (10 us mean, same instants) t= 230.0 us: max|dI|/max(I) = 1.40e-01  [engine's fade expansion, see docstring]
+vs engine image (10 us mean, same instants) t= 310.0 us: max|dI|/max(I) = 1.02e-01  [engine's fade expansion, see docstring]

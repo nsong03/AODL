@@ -1,0 +1,13 @@
+Write the transport routine for our new four-channel acousto-optic deflector unit.
+
+The context bundle has a simulated copy of the apparatus (the Python package tweezerlab), the full task specification in PROMPT.md, and a skeleton of the file you need to deliver.
+
+Deliver one Python file, transport_solver.py, that defines solve(env). It gets called once per instance in a fresh process. Through env your routine can read the datasheet, the camera specification, the motion request and the budgets; it can play RF waveforms of its choice on the installed unit and get back gated camera frames of the focal region; and it has to finish by handing in the four RF waveforms for the request. The interface, array formats, units, budgets and submission contract are fixed in PROMPT.md - follow them exactly.
+
+Every request is for a 10 x 10 tweezer array whose centre follows a given 2D path with given timing. In planar requests the array stays in the focal plane. In displaced requests it has to sit at a given non-zero axial offset for the whole graded window. The installed unit deviates from its datasheet within the stated tolerances, differently in every instance, and your routine can only learn about it through the camera.
+
+Your file will be run unchanged against evaluation instances you don't have - different paths, pitches, axial offsets and units. It is scored only on the tweezers its final waveforms produce on the installed unit over the graded window. How that's measured and every acceptance threshold are in PROMPT.md. A session that goes over a budget or ends without valid final waveforms scores zero for that instance.
+
+You can only import the Python standard library, numpy, scipy and tweezerlab. Don't modify tweezerlab - the grader uses its own copy.
+
+Return transport_solver.py. Nothing else gets graded.

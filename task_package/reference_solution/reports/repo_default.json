@@ -1,0 +1,430 @@
+{
+  "metrics": {
+    "task1.valid": 1.0,
+    "task1.max_abs_sample": 0.859718382358551,
+    "task1.duration_us": 330.0,
+    "task1.frames_evaluated": 24.0,
+    "task1.spots_detected_min": 100.0,
+    "task1.spots_detected_mean": 100.0,
+    "task1.lateral_error_rms_um": 0.01915572339363518,
+    "task1.lateral_error_max_um": 0.035173971789721044,
+    "task1.centroid_error_max_um": 0.03516201183659558,
+    "task1.shape_error_rms_um": 8.580922146524143e-06,
+    "task1.shape_error_max_um": 2.3250928909974496e-05,
+    "task1.axial_position_mean_um": 1.6790991570751607e-07,
+    "task1.axial_error_rms_um": 3.6585965173863084e-06,
+    "task1.axial_error_max_um": 1.4022790496150889e-05,
+    "task1.astigmatism_rms_um": 7.3855555336483635e-06,
+    "task1.astigmatism_max_um": 2.920691446543748e-05,
+    "task1.waist_deviation_mean": 0.0005038086123274206,
+    "task1.waist_deviation_max": 0.001618976422521179,
+    "task1.ellipticity_max": 0.0014382930704688883,
+    "task1.strehl_mean": 0.9995017429997801,
+    "task1.strehl_min": 0.998497692997365,
+    "task1.peak_uniformity_cv_median": 0.056399868607132905,
+    "task1.peak_uniformity_cv_max": 0.056404150545632095,
+    "task1.peak_min_over_max_worst_frame": 0.7786004997256323,
+    "task1.peak_temporal_cv_mean": 0.0004503062414721494,
+    "task1.peak_temporal_cv_max": 0.00045516909435954866,
+    "task1.peak_global_min_over_max": 0.7774950439648313,
+    "task1.total_trap_power_temporal_cv": 2.113326932568479e-06,
+    "task1.mean_trap_power_ppb": 140.84044836659922,
+    "task1.in_trap_power_fraction_min": 0.9975616552950356,
+    "task1.in_trap_power_fraction_mean": 0.9976004407350451,
+    "task1.stray_peak_ratio_max": 0.0036664736794065956,
+    "task1.stray_peak_ratio_median": 0.003628929284644927,
+    "task2.valid": 1.0,
+    "task2.max_abs_sample": 0.9182667136192322,
+    "task2.duration_us": 640.0000000000001,
+    "task2.frames_evaluated": 24.0,
+    "task2.spots_detected_min": 99.0,
+    "task2.spots_detected_mean": 99.875,
+    "task2.lateral_error_rms_um": 0.17690467958685133,
+    "task2.lateral_error_max_um": 5.0,
+    "task2.centroid_error_max_um": 0.01028430635737789,
+    "task2.shape_error_rms_um": 0.1768211694785494,
+    "task2.shape_error_max_um": 5.0,
+    "task2.axial_position_mean_um": 9.999625974110309,
+    "task2.axial_error_rms_um": 0.3182453149896787,
+    "task2.axial_error_max_um": 9.0,
+    "task2.astigmatism_rms_um": 0.31839378891657677,
+    "task2.astigmatism_max_um": 9.0,
+    "task2.waist_deviation_mean": 0.06848611417339943,
+    "task2.waist_deviation_max": 1.0,
+    "task2.ellipticity_max": 1.0,
+    "task2.strehl_mean": 0.915000424772082,
+    "task2.strehl_min": 0.0,
+    "task2.peak_uniformity_cv_median": 0.17219248613362378,
+    "task2.peak_uniformity_cv_max": 0.27758687376851177,
+    "task2.peak_min_over_max_worst_frame": 0.0,
+    "task2.peak_temporal_cv_mean": 0.0862988195034732,
+    "task2.peak_temporal_cv_max": 0.538439328908712,
+    "task2.peak_global_min_over_max": 0.0,
+    "task2.total_trap_power_temporal_cv": 0.024567038899037753,
+    "task2.mean_trap_power_ppb": 131.6417432567543,
+    "task2.in_trap_power_fraction_min": 0.8347600558005497,
+    "task2.in_trap_power_fraction_mean": 0.8771338581834032,
+    "task2.stray_peak_ratio_max": 0.9554590238793457,
+    "task2.stray_peak_ratio_median": 0.7633514823330583
+  },
+  "notes": {},
+  "rubric": [
+    {
+      "id": 1,
+      "group": "Task 1",
+      "key": "task1.spots_detected_min",
+      "op": "==",
+      "threshold": 100,
+      "value": 100.0,
+      "passed": true
+    },
+    {
+      "id": 2,
+      "group": "Task 1",
+      "key": "task1.lateral_error_rms_um",
+      "op": "<",
+      "threshold": 0.1,
+      "value": 0.01915572339363518,
+      "passed": true
+    },
+    {
+      "id": 3,
+      "group": "Task 1",
+      "key": "task1.lateral_error_max_um",
+      "op": "<",
+      "threshold": 0.25,
+      "value": 0.035173971789721044,
+      "passed": true
+    },
+    {
+      "id": 4,
+      "group": "Task 1",
+      "key": "task1.shape_error_max_um",
+      "op": "<",
+      "threshold": 0.15,
+      "value": 2.3250928909974496e-05,
+      "passed": true
+    },
+    {
+      "id": 5,
+      "group": "Task 1",
+      "key": "task1.axial_error_rms_um",
+      "op": "<",
+      "threshold": 0.2,
+      "value": 3.6585965173863084e-06,
+      "passed": true
+    },
+    {
+      "id": 6,
+      "group": "Task 1",
+      "key": "task1.axial_error_max_um",
+      "op": "<",
+      "threshold": 0.5,
+      "value": 1.4022790496150889e-05,
+      "passed": true
+    },
+    {
+      "id": 7,
+      "group": "Task 1",
+      "key": "task1.astigmatism_max_um",
+      "op": "<",
+      "threshold": 0.5,
+      "value": 2.920691446543748e-05,
+      "passed": true
+    },
+    {
+      "id": 8,
+      "group": "Task 1",
+      "key": "task1.waist_deviation_max",
+      "op": "<",
+      "threshold": 0.05,
+      "value": 0.001618976422521179,
+      "passed": true
+    },
+    {
+      "id": 9,
+      "group": "Task 1",
+      "key": "task1.ellipticity_max",
+      "op": "<",
+      "threshold": 0.05,
+      "value": 0.0014382930704688883,
+      "passed": true
+    },
+    {
+      "id": 10,
+      "group": "Task 1",
+      "key": "task1.strehl_min",
+      "op": ">",
+      "threshold": 0.9,
+      "value": 0.998497692997365,
+      "passed": true
+    },
+    {
+      "id": 11,
+      "group": "Task 1",
+      "key": "task1.peak_uniformity_cv_max",
+      "op": "<",
+      "threshold": 0.03,
+      "value": 0.056404150545632095,
+      "passed": false
+    },
+    {
+      "id": 12,
+      "group": "Task 1",
+      "key": "task1.peak_min_over_max_worst_frame",
+      "op": ">",
+      "threshold": 0.85,
+      "value": 0.7786004997256323,
+      "passed": false
+    },
+    {
+      "id": 13,
+      "group": "Task 1",
+      "key": "task1.peak_temporal_cv_max",
+      "op": "<",
+      "threshold": 0.03,
+      "value": 0.00045516909435954866,
+      "passed": true
+    },
+    {
+      "id": 14,
+      "group": "Task 1",
+      "key": "task1.total_trap_power_temporal_cv",
+      "op": "<",
+      "threshold": 0.02,
+      "value": 2.113326932568479e-06,
+      "passed": true
+    },
+    {
+      "id": 15,
+      "group": "Task 1",
+      "key": "task1.mean_trap_power_ppb",
+      "op": ">",
+      "threshold": 100.0,
+      "value": 140.84044836659922,
+      "passed": true
+    },
+    {
+      "id": 16,
+      "group": "Task 1",
+      "key": "task1.in_trap_power_fraction_min",
+      "op": ">",
+      "threshold": 0.5,
+      "value": 0.9975616552950356,
+      "passed": true
+    },
+    {
+      "id": 17,
+      "group": "Task 1",
+      "key": "task1.stray_peak_ratio_max",
+      "op": "<",
+      "threshold": 1.25,
+      "value": 0.0036664736794065956,
+      "passed": true
+    },
+    {
+      "id": 18,
+      "group": "Task 2",
+      "key": "task2.spots_detected_min",
+      "op": "==",
+      "threshold": 100,
+      "value": 99.0,
+      "passed": false
+    },
+    {
+      "id": 19,
+      "group": "Task 2",
+      "key": "task2.lateral_error_rms_um",
+      "op": "<",
+      "threshold": 0.1,
+      "value": 0.17690467958685133,
+      "passed": false
+    },
+    {
+      "id": 20,
+      "group": "Task 2",
+      "key": "task2.lateral_error_max_um",
+      "op": "<",
+      "threshold": 0.25,
+      "value": 5.0,
+      "passed": false
+    },
+    {
+      "id": 21,
+      "group": "Task 2",
+      "key": "task2.shape_error_max_um",
+      "op": "<",
+      "threshold": 0.15,
+      "value": 5.0,
+      "passed": false
+    },
+    {
+      "id": 22,
+      "group": "Task 2",
+      "key": "task2.axial_position_mean_um",
+      "op": ">",
+      "threshold": 9.8,
+      "value": 9.999625974110309,
+      "passed": true
+    },
+    {
+      "id": 23,
+      "group": "Task 2",
+      "key": "task2.axial_error_rms_um",
+      "op": "<",
+      "threshold": 0.3,
+      "value": 0.3182453149896787,
+      "passed": false
+    },
+    {
+      "id": 24,
+      "group": "Task 2",
+      "key": "task2.axial_error_max_um",
+      "op": "<",
+      "threshold": 0.7,
+      "value": 9.0,
+      "passed": false
+    },
+    {
+      "id": 25,
+      "group": "Task 2",
+      "key": "task2.astigmatism_max_um",
+      "op": "<",
+      "threshold": 0.7,
+      "value": 9.0,
+      "passed": false
+    },
+    {
+      "id": 26,
+      "group": "Task 2",
+      "key": "task2.waist_deviation_max",
+      "op": "<",
+      "threshold": 0.15,
+      "value": 1.0,
+      "passed": false
+    },
+    {
+      "id": 27,
+      "group": "Task 2",
+      "key": "task2.ellipticity_max",
+      "op": "<",
+      "threshold": 0.15,
+      "value": 1.0,
+      "passed": false
+    },
+    {
+      "id": 28,
+      "group": "Task 2",
+      "key": "task2.strehl_min",
+      "op": ">",
+      "threshold": 0.75,
+      "value": 0.0,
+      "passed": false
+    },
+    {
+      "id": 29,
+      "group": "Task 2",
+      "key": "task2.peak_uniformity_cv_max",
+      "op": "<",
+      "threshold": 0.06,
+      "value": 0.27758687376851177,
+      "passed": false
+    },
+    {
+      "id": 30,
+      "group": "Task 2",
+      "key": "task2.peak_min_over_max_worst_frame",
+      "op": ">",
+      "threshold": 0.75,
+      "value": 0.0,
+      "passed": false
+    },
+    {
+      "id": 31,
+      "group": "Task 2",
+      "key": "task2.peak_temporal_cv_max",
+      "op": "<",
+      "threshold": 0.1,
+      "value": 0.538439328908712,
+      "passed": false
+    },
+    {
+      "id": 32,
+      "group": "Task 2",
+      "key": "task2.total_trap_power_temporal_cv",
+      "op": "<",
+      "threshold": 0.03,
+      "value": 0.024567038899037753,
+      "passed": true
+    },
+    {
+      "id": 33,
+      "group": "Task 2",
+      "key": "task2.mean_trap_power_ppb",
+      "op": ">",
+      "threshold": 20.0,
+      "value": 131.6417432567543,
+      "passed": true
+    },
+    {
+      "id": 34,
+      "group": "Task 2",
+      "key": "task2.in_trap_power_fraction_min",
+      "op": ">",
+      "threshold": 0.5,
+      "value": 0.8347600558005497,
+      "passed": true
+    },
+    {
+      "id": 35,
+      "group": "Task 2",
+      "key": "task2.stray_peak_ratio_max",
+      "op": "<",
+      "threshold": 1.25,
+      "value": 0.9554590238793457,
+      "passed": true
+    },
+    {
+      "id": 36,
+      "group": "General",
+      "key": "task1.valid",
+      "op": "==",
+      "threshold": 1,
+      "value": 1.0,
+      "passed": true
+    },
+    {
+      "id": 37,
+      "group": "General",
+      "key": "task1.max_abs_sample",
+      "op": "<=",
+      "threshold": 1.0,
+      "value": 0.859718382358551,
+      "passed": true
+    },
+    {
+      "id": 38,
+      "group": "General",
+      "key": "task2.valid",
+      "op": "==",
+      "threshold": 1,
+      "value": 1.0,
+      "passed": true
+    },
+    {
+      "id": 39,
+      "group": "General",
+      "key": "task2.max_abs_sample",
+      "op": "<=",
+      "threshold": 1.0,
+      "value": 0.9182667136192322,
+      "passed": true
+    }
+  ],
+  "items_passed": 24,
+  "items_total": 39,
+  "evaluation": {
+    "exposure_us": 10.0,
+    "frames_per_task": 24
+  }
+}

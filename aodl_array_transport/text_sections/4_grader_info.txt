@@ -1,0 +1,7 @@
+The submission is one file, transport_solver.py. The evaluation files are the contents of grader.zip: grade.py, README.md, requirements.txt, the tweezerlab package and the grader_internal folder.
+
+Run it with: python grade.py transport_solver.py --out grade.json --jobs 3 (needs numpy and scipy). grade.py runs the submitted file unchanged, in a separate process, against six hidden instances (three planar, three displaced). It then simulates the final waveforms on each instance's true unit without noise, measures the tweezer array, and writes grade.json. Expect anywhere from several minutes to a few tens of minutes. It exits 0 if overall_pass is true and 1 otherwise - a non-zero exit is a result, not a grader failure.
+
+grade.json has the keys array_transport (points, plus a per_instance list with all the metrics), rubric, errors, overall_score and overall_pass. Each rubric item points at one entry under rubric: rubric.<name>.pass is true, false or null, with value, threshold and note next to it. The planar_ and displaced_ entries hold the worst value over the three instances of that kind. Treat null as not passed.
+
+Grade only on what grade.py measures - not the code, its comments, or any numbers it prints. If the file crashes, hangs or returns invalid waveforms on an instance, grade.py records a zero for that instance and lists it under errors; that's the intended outcome and needs no intervention. Don't edit the submission or the evaluation files.

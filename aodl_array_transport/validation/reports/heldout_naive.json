@@ -1,0 +1,510 @@
+{
+  "array_transport": {
+    "per_instance": [
+      {
+        "instance": "hx-planar-0",
+        "kind": "planar",
+        "metrics": {
+          "astigmatism_max_um": 0.12009330896504965,
+          "astigmatism_rms_um": 0.04057082143493679,
+          "axial_error_max_um": 0.11788567058984158,
+          "axial_error_rms_um": 0.05835401413864817,
+          "axial_position_mean_um": 0.0010319960874174872,
+          "centroid_error_max_um": 0.8223779824958835,
+          "ellipticity_max": 0.010910092276580526,
+          "frames_evaluated": 24.0,
+          "in_trap_power_fraction_mean": 0.9997377266975743,
+          "in_trap_power_fraction_min": 0.999732878345315,
+          "lateral_error_max_um": 0.956557384082478,
+          "lateral_error_rms_um": 0.417906455995679,
+          "mean_trap_power_ppb": 893.0365154915141,
+          "peak_global_min_over_max": 0.5685157270729556,
+          "peak_min_over_max_worst_frame": 0.6116351117401917,
+          "peak_temporal_cv_max": 0.05439407974211722,
+          "peak_temporal_cv_mean": 0.027760972214909717,
+          "peak_uniformity_cv_max": 0.11727286768285501,
+          "peak_uniformity_cv_median": 0.11288565147053442,
+          "shape_error_max_um": 0.1727045401456607,
+          "shape_error_rms_um": 0.11015427313210975,
+          "spots_detected_mean": 100.0,
+          "spots_detected_min": 100.0,
+          "stray_peak_ratio_max": 0.0001959592967712908,
+          "stray_peak_ratio_median": 3.415276859509986e-05,
+          "strehl_mean": 0.9953643854552017,
+          "strehl_min": 0.9847537013372898,
+          "total_trap_power_temporal_cv": 0.022661559304626086,
+          "waist_deviation_max": 0.013656096215647118,
+          "waist_deviation_mean": 0.0037751237881630023
+        },
+        "points": 69.371843,
+        "session": {
+          "exposures": 0,
+          "gate_time_us": 0.0,
+          "over_budget": 0,
+          "probes": 0,
+          "rejected": 0
+        },
+        "status": "final"
+      },
+      {
+        "instance": "hx-planar-1",
+        "kind": "planar",
+        "metrics": {
+          "astigmatism_max_um": 0.08389638020456561,
+          "astigmatism_rms_um": 0.03150099597735691,
+          "axial_error_max_um": 0.035940813548050815,
+          "axial_error_rms_um": 0.015783677194418214,
+          "axial_position_mean_um": 0.002056716720765586,
+          "centroid_error_max_um": 0.9461993616233519,
+          "ellipticity_max": 0.008613237439709646,
+          "frames_evaluated": 24.0,
+          "in_trap_power_fraction_mean": 0.9997267106047504,
+          "in_trap_power_fraction_min": 0.9997235947400719,
+          "lateral_error_max_um": 1.112874512052655,
+          "lateral_error_rms_um": 0.5066453312138005,
+          "mean_trap_power_ppb": 1162.2141332944857,
+          "peak_global_min_over_max": 0.6638940588801838,
+          "peak_min_over_max_worst_frame": 0.6819562683649989,
+          "peak_temporal_cv_max": 0.0391390256489597,
+          "peak_temporal_cv_mean": 0.022523195321406037,
+          "peak_uniformity_cv_max": 0.09532444380893831,
+          "peak_uniformity_cv_median": 0.093095955002246,
+          "shape_error_max_um": 0.16864152496751336,
+          "shape_error_rms_um": 0.10745749089790346,
+          "spots_detected_mean": 100.0,
+          "spots_detected_min": 100.0,
+          "stray_peak_ratio_max": 0.0006260245348707009,
+          "stray_peak_ratio_median": 3.40494981019019e-05,
+          "strehl_mean": 0.9943994158319424,
+          "strehl_min": 0.979475947707244,
+          "total_trap_power_temporal_cv": 0.006604551955107297,
+          "waist_deviation_max": 0.012778494907645266,
+          "waist_deviation_mean": 0.0043935073715382226
+        },
+        "points": 69.69633,
+        "session": {
+          "exposures": 0,
+          "gate_time_us": 0.0,
+          "over_budget": 0,
+          "probes": 0,
+          "rejected": 0
+        },
+        "status": "final"
+      },
+      {
+        "instance": "hx-planar-2",
+        "kind": "planar",
+        "metrics": {
+          "astigmatism_max_um": 0.12221555657623556,
+          "astigmatism_rms_um": 0.07189995331507024,
+          "axial_error_max_um": 0.04909144175054648,
+          "axial_error_rms_um": 0.028579307333932057,
+          "axial_position_mean_um": -0.0005520515192118948,
+          "centroid_error_max_um": 1.013579321696132,
+          "ellipticity_max": 0.01526714203729004,
+          "frames_evaluated": 24.0,
+          "in_trap_power_fraction_mean": 0.9997877083584009,
+          "in_trap_power_fraction_min": 0.9997849515012696,
+          "lateral_error_max_um": 1.078342045816601,
+          "lateral_error_rms_um": 0.5440044233380509,
+          "mean_trap_power_ppb": 362.5359125350952,
+          "peak_global_min_over_max": 0.7090027919735608,
+          "peak_min_over_max_worst_frame": 0.7508850615038805,
+          "peak_temporal_cv_max": 0.05550972704762594,
+          "peak_temporal_cv_mean": 0.022540836765523268,
+          "peak_uniformity_cv_max": 0.06792832266166487,
+          "peak_uniformity_cv_median": 0.06584958874932853,
+          "shape_error_max_um": 0.07512492632850336,
+          "shape_error_rms_um": 0.04785167228983695,
+          "spots_detected_mean": 100.0,
+          "spots_detected_min": 100.0,
+          "stray_peak_ratio_max": 0.0012162726939586675,
+          "stray_peak_ratio_median": 3.912873962862864e-05,
+          "strehl_mean": 0.9952589045771542,
+          "strehl_min": 0.9844074723119373,
+          "total_trap_power_temporal_cv": 0.022163162288616367,
+          "waist_deviation_max": 0.01598786427356358,
+          "waist_deviation_mean": 0.004906748820794924
+        },
+        "points": 73.047992,
+        "session": {
+          "exposures": 0,
+          "gate_time_us": 0.0,
+          "over_budget": 0,
+          "probes": 0,
+          "rejected": 0
+        },
+        "status": "final"
+      },
+      {
+        "instance": "hx-displaced-0",
+        "kind": "displaced",
+        "metrics": {
+          "astigmatism_max_um": 0.14311712036824567,
+          "astigmatism_rms_um": 0.05989431712872207,
+          "axial_error_max_um": 0.13197825381402192,
+          "axial_error_rms_um": 0.09808809161243218,
+          "axial_position_mean_um": 9.332884725338188,
+          "centroid_error_max_um": 0.6838929923908422,
+          "ellipticity_max": 0.06148524413231775,
+          "frames_evaluated": 24.0,
+          "in_trap_power_fraction_mean": 0.8895940638499358,
+          "in_trap_power_fraction_min": 0.8319738183494084,
+          "lateral_error_max_um": 1.050789881280306,
+          "lateral_error_rms_um": 0.5256694693474504,
+          "mean_trap_power_ppb": 163.52752759736785,
+          "peak_global_min_over_max": 0.672453510766874,
+          "peak_min_over_max_worst_frame": 0.7577033075898111,
+          "peak_temporal_cv_max": 0.05984852848780476,
+          "peak_temporal_cv_mean": 0.047805158453929124,
+          "peak_uniformity_cv_max": 0.06734686674381599,
+          "peak_uniformity_cv_median": 0.05743098883759976,
+          "shape_error_max_um": 0.41058615070854276,
+          "shape_error_rms_um": 0.2559212927609542,
+          "spots_detected_mean": 100.0,
+          "spots_detected_min": 100.0,
+          "stray_peak_ratio_max": 0.0007500452700387052,
+          "stray_peak_ratio_median": 0.00040617748402450925,
+          "strehl_mean": 0.9434888628516293,
+          "strehl_min": 0.879712179583187,
+          "total_trap_power_temporal_cv": 0.015220664180156463,
+          "waist_deviation_max": 0.07812776837086588,
+          "waist_deviation_mean": 0.04500644985984911
+        },
+        "points": 83.775522,
+        "session": {
+          "exposures": 0,
+          "gate_time_us": 0.0,
+          "over_budget": 0,
+          "probes": 0,
+          "rejected": 0
+        },
+        "status": "final"
+      },
+      {
+        "instance": "hx-displaced-1",
+        "kind": "displaced",
+        "metrics": {
+          "astigmatism_max_um": 0.14068174100946212,
+          "astigmatism_rms_um": 0.05930488000304685,
+          "axial_error_max_um": 0.13666221748545104,
+          "axial_error_rms_um": 0.10791677200279867,
+          "axial_position_mean_um": 9.052481353852224,
+          "centroid_error_max_um": 0.8144275693038923,
+          "ellipticity_max": 0.07252483093493971,
+          "frames_evaluated": 24.0,
+          "in_trap_power_fraction_mean": 0.8668664715552028,
+          "in_trap_power_fraction_min": 0.8223198724901891,
+          "lateral_error_max_um": 1.1932946199035752,
+          "lateral_error_rms_um": 0.6902326655670471,
+          "mean_trap_power_ppb": 121.70534200852468,
+          "peak_global_min_over_max": 0.6287133340908629,
+          "peak_min_over_max_worst_frame": 0.715395817996666,
+          "peak_temporal_cv_max": 0.06440776546584244,
+          "peak_temporal_cv_mean": 0.04548958874850238,
+          "peak_uniformity_cv_max": 0.08420259454090503,
+          "peak_uniformity_cv_median": 0.06956117671076059,
+          "shape_error_max_um": 0.4116125088491215,
+          "shape_error_rms_um": 0.2591323284083224,
+          "spots_detected_mean": 100.0,
+          "spots_detected_min": 100.0,
+          "stray_peak_ratio_max": 0.0007158221128309039,
+          "stray_peak_ratio_median": 0.00037202424282678287,
+          "strehl_mean": 0.92462549124711,
+          "strehl_min": 0.8802453374033132,
+          "total_trap_power_temporal_cv": 0.014708064310519634,
+          "waist_deviation_max": 0.08577239943703563,
+          "waist_deviation_mean": 0.05636930271509634
+        },
+        "points": 80.966234,
+        "session": {
+          "exposures": 0,
+          "gate_time_us": 0.0,
+          "over_budget": 0,
+          "probes": 0,
+          "rejected": 0
+        },
+        "status": "final"
+      },
+      {
+        "instance": "hx-displaced-2",
+        "kind": "displaced",
+        "metrics": {
+          "astigmatism_max_um": 0.05483969629553646,
+          "astigmatism_rms_um": 0.03425387644990652,
+          "axial_error_max_um": 0.09289520161650981,
+          "axial_error_rms_um": 0.07730540717566124,
+          "axial_position_mean_um": -7.762869233904923,
+          "centroid_error_max_um": 0.7228798065752571,
+          "ellipticity_max": 0.05550061466633167,
+          "frames_evaluated": 24.0,
+          "in_trap_power_fraction_mean": 0.8748372653407284,
+          "in_trap_power_fraction_min": 0.8249918106272016,
+          "lateral_error_max_um": 1.0609664488637967,
+          "lateral_error_rms_um": 0.4573183516607685,
+          "mean_trap_power_ppb": 77.08330142561205,
+          "peak_global_min_over_max": 0.5634376421618358,
+          "peak_min_over_max_worst_frame": 0.6118158017120084,
+          "peak_temporal_cv_max": 0.051445507072930365,
+          "peak_temporal_cv_mean": 0.037182097855304665,
+          "peak_uniformity_cv_max": 0.11804830966609299,
+          "peak_uniformity_cv_median": 0.09285783288140485,
+          "shape_error_max_um": 0.3905587764345824,
+          "shape_error_rms_um": 0.2473254711184823,
+          "spots_detected_mean": 100.0,
+          "spots_detected_min": 100.0,
+          "stray_peak_ratio_max": 0.00042768667824048524,
+          "stray_peak_ratio_median": 0.00015436349615376372,
+          "strehl_mean": 0.9551597463132466,
+          "strehl_min": 0.9213170925094886,
+          "total_trap_power_temporal_cv": 0.015559847771930459,
+          "waist_deviation_max": 0.05677826998259916,
+          "waist_deviation_mean": 0.03339115039436133
+        },
+        "points": 76.925844,
+        "session": {
+          "exposures": 0,
+          "gate_time_us": 0.0,
+          "over_budget": 0,
+          "probes": 0,
+          "rejected": 0
+        },
+        "status": "final"
+      }
+    ],
+    "points": 75.630627
+  },
+  "errors": [],
+  "overall_pass": false,
+  "overall_score": 75.630627,
+  "rubric": {
+    "displaced_astigmatism_max_um": {
+      "note": "largest axial separation of the x and y foci of a tweezer [um]; worst of the displaced instances must be < PASS_DISPLACED_ASTIGMATISM_MAX_UM = 0.7",
+      "pass": true,
+      "threshold": 0.7,
+      "value": 0.14311712036824567
+    },
+    "displaced_axial_error_max_um": {
+      "note": "largest axial distance between tweezer and target plane [um]; worst of the displaced instances must be < PASS_DISPLACED_AXIAL_MAX_UM = 0.7",
+      "pass": true,
+      "threshold": 0.7,
+      "value": 0.13666221748545104
+    },
+    "displaced_axial_error_rms_um": {
+      "note": "RMS axial distance between tweezer and target plane [um]; worst of the displaced instances must be < PASS_DISPLACED_AXIAL_RMS_UM = 0.3",
+      "pass": true,
+      "threshold": 0.3,
+      "value": 0.10791677200279867
+    },
+    "displaced_ellipticity_max": {
+      "note": "largest relative difference of the x and y radii of a tweezer; worst of the displaced instances must be < PASS_DISPLACED_ELLIPTICITY_MAX = 0.15",
+      "pass": true,
+      "threshold": 0.15,
+      "value": 0.07252483093493971
+    },
+    "displaced_in_trap_power_fraction_min": {
+      "note": "smallest fraction of the light behind the stack that is in the tweezers; worst of the displaced instances must be > PASS_DISPLACED_IN_TRAP_FRACTION = 0.5",
+      "pass": true,
+      "threshold": 0.5,
+      "value": 0.8223198724901891
+    },
+    "displaced_lateral_error_max_um": {
+      "note": "largest in-plane distance between tweezer and target site [um]; worst of the displaced instances must be < PASS_DISPLACED_LATERAL_MAX_UM = 0.25",
+      "pass": false,
+      "threshold": 0.25,
+      "value": 1.1932946199035752
+    },
+    "displaced_lateral_error_rms_um": {
+      "note": "RMS in-plane distance between tweezer and target site [um]; worst of the displaced instances must be < PASS_DISPLACED_LATERAL_RMS_UM = 0.1",
+      "pass": false,
+      "threshold": 0.1,
+      "value": 0.6902326655670471
+    },
+    "displaced_mean_trap_power_ppb": {
+      "note": "mean power per tweezer [1e-9 of the input beam power]; worst of the displaced instances must be > PASS_DISPLACED_TRAP_POWER_PPB = 20",
+      "pass": true,
+      "threshold": 20.0,
+      "value": 77.08330142561205
+    },
+    "displaced_peak_min_over_max_worst_frame": {
+      "note": "smallest min/max of the peak intensities within one exposure; worst of the displaced instances must be > PASS_DISPLACED_MIN_OVER_MAX = 0.75",
+      "pass": false,
+      "threshold": 0.75,
+      "value": 0.6118158017120084
+    },
+    "displaced_peak_temporal_cv_max": {
+      "note": "largest std/mean over the exposures of one tweezer's peak intensity; worst of the displaced instances must be < PASS_DISPLACED_TEMPORAL_CV_MAX = 0.1",
+      "pass": true,
+      "threshold": 0.1,
+      "value": 0.06440776546584244
+    },
+    "displaced_peak_uniformity_cv_max": {
+      "note": "largest std/mean of the peak intensities within one exposure; worst of the displaced instances must be < PASS_DISPLACED_UNIFORMITY_CV_MAX = 0.06",
+      "pass": false,
+      "threshold": 0.06,
+      "value": 0.11804830966609299
+    },
+    "displaced_shape_error_max_um": {
+      "note": "largest in-plane error after removing each exposure's mean error [um]; worst of the displaced instances must be < PASS_DISPLACED_SHAPE_MAX_UM = 0.1",
+      "pass": false,
+      "threshold": 0.1,
+      "value": 0.4116125088491215
+    },
+    "displaced_spots_detected_min": {
+      "note": "smallest number of tweezers found in any exposure; worst of the displaced instances must be == PASS_SPOTS = 100",
+      "pass": true,
+      "threshold": 100.0,
+      "value": 100.0
+    },
+    "displaced_stray_peak_ratio_max": {
+      "note": "brightest light between the sites relative to the median tweezer peak; worst of the displaced instances must be < PASS_DISPLACED_STRAY_RATIO_MAX = 0.05",
+      "pass": true,
+      "threshold": 0.05,
+      "value": 0.0007500452700387052
+    },
+    "displaced_strehl_min": {
+      "note": "smallest ratio of tweezer peak intensity to that of the reference spot of equal power; worst of the displaced instances must be > PASS_DISPLACED_STREHL_MIN = 0.75",
+      "pass": true,
+      "threshold": 0.75,
+      "value": 0.879712179583187
+    },
+    "displaced_total_trap_power_temporal_cv": {
+      "note": "std/mean over the exposures of the summed tweezer power; worst of the displaced instances must be < PASS_DISPLACED_TOTAL_POWER_CV = 0.03",
+      "pass": true,
+      "threshold": 0.03,
+      "value": 0.015559847771930459
+    },
+    "displaced_waist_deviation_max": {
+      "note": "largest relative deviation of a tweezer radius from the reference spot; worst of the displaced instances must be < PASS_DISPLACED_WAIST_DEVIATION_MAX = 0.15",
+      "pass": true,
+      "threshold": 0.15,
+      "value": 0.08577239943703563
+    },
+    "final_waveforms_accepted": {
+      "note": "number of instances whose final waveforms were accepted and measured; must equal the number of instances",
+      "pass": true,
+      "threshold": 6,
+      "value": 6
+    },
+    "overall_score": {
+      "note": "mean points over all instances; must be >= PASS_SCORE = 90",
+      "pass": false,
+      "threshold": 90.0,
+      "value": 75.630627
+    },
+    "planar_astigmatism_max_um": {
+      "note": "largest axial separation of the x and y foci of a tweezer [um]; worst of the planar instances must be < PASS_PLANAR_ASTIGMATISM_MAX_UM = 0.5",
+      "pass": true,
+      "threshold": 0.5,
+      "value": 0.12221555657623556
+    },
+    "planar_axial_error_max_um": {
+      "note": "largest axial distance between tweezer and target plane [um]; worst of the planar instances must be < PASS_PLANAR_AXIAL_MAX_UM = 0.5",
+      "pass": true,
+      "threshold": 0.5,
+      "value": 0.11788567058984158
+    },
+    "planar_axial_error_rms_um": {
+      "note": "RMS axial distance between tweezer and target plane [um]; worst of the planar instances must be < PASS_PLANAR_AXIAL_RMS_UM = 0.2",
+      "pass": true,
+      "threshold": 0.2,
+      "value": 0.05835401413864817
+    },
+    "planar_ellipticity_max": {
+      "note": "largest relative difference of the x and y radii of a tweezer; worst of the planar instances must be < PASS_PLANAR_ELLIPTICITY_MAX = 0.05",
+      "pass": true,
+      "threshold": 0.05,
+      "value": 0.01526714203729004
+    },
+    "planar_in_trap_power_fraction_min": {
+      "note": "smallest fraction of the light behind the stack that is in the tweezers; worst of the planar instances must be > PASS_PLANAR_IN_TRAP_FRACTION = 0.5",
+      "pass": true,
+      "threshold": 0.5,
+      "value": 0.9997235947400719
+    },
+    "planar_lateral_error_max_um": {
+      "note": "largest in-plane distance between tweezer and target site [um]; worst of the planar instances must be < PASS_PLANAR_LATERAL_MAX_UM = 0.25",
+      "pass": false,
+      "threshold": 0.25,
+      "value": 1.112874512052655
+    },
+    "planar_lateral_error_rms_um": {
+      "note": "RMS in-plane distance between tweezer and target site [um]; worst of the planar instances must be < PASS_PLANAR_LATERAL_RMS_UM = 0.1",
+      "pass": false,
+      "threshold": 0.1,
+      "value": 0.5440044233380509
+    },
+    "planar_mean_trap_power_ppb": {
+      "note": "mean power per tweezer [1e-9 of the input beam power]; worst of the planar instances must be > PASS_PLANAR_TRAP_POWER_PPB = 100",
+      "pass": true,
+      "threshold": 100.0,
+      "value": 362.5359125350952
+    },
+    "planar_peak_min_over_max_worst_frame": {
+      "note": "smallest min/max of the peak intensities within one exposure; worst of the planar instances must be > PASS_PLANAR_MIN_OVER_MAX = 0.85",
+      "pass": false,
+      "threshold": 0.85,
+      "value": 0.6116351117401917
+    },
+    "planar_peak_temporal_cv_max": {
+      "note": "largest std/mean over the exposures of one tweezer's peak intensity; worst of the planar instances must be < PASS_PLANAR_TEMPORAL_CV_MAX = 0.03",
+      "pass": false,
+      "threshold": 0.03,
+      "value": 0.05550972704762594
+    },
+    "planar_peak_uniformity_cv_max": {
+      "note": "largest std/mean of the peak intensities within one exposure; worst of the planar instances must be < PASS_PLANAR_UNIFORMITY_CV_MAX = 0.03",
+      "pass": false,
+      "threshold": 0.03,
+      "value": 0.11727286768285501
+    },
+    "planar_shape_error_max_um": {
+      "note": "largest in-plane error after removing each exposure's mean error [um]; worst of the planar instances must be < PASS_PLANAR_SHAPE_MAX_UM = 0.1",
+      "pass": false,
+      "threshold": 0.1,
+      "value": 0.1727045401456607
+    },
+    "planar_spots_detected_min": {
+      "note": "smallest number of tweezers found in any exposure; worst of the planar instances must be == PASS_SPOTS = 100",
+      "pass": true,
+      "threshold": 100.0,
+      "value": 100.0
+    },
+    "planar_stray_peak_ratio_max": {
+      "note": "brightest light between the sites relative to the median tweezer peak; worst of the planar instances must be < PASS_PLANAR_STRAY_RATIO_MAX = 0.05",
+      "pass": true,
+      "threshold": 0.05,
+      "value": 0.0012162726939586675
+    },
+    "planar_strehl_min": {
+      "note": "smallest ratio of tweezer peak intensity to that of the reference spot of equal power; worst of the planar instances must be > PASS_PLANAR_STREHL_MIN = 0.9",
+      "pass": true,
+      "threshold": 0.9,
+      "value": 0.979475947707244
+    },
+    "planar_total_trap_power_temporal_cv": {
+      "note": "std/mean over the exposures of the summed tweezer power; worst of the planar instances must be < PASS_PLANAR_TOTAL_POWER_CV = 0.02",
+      "pass": false,
+      "threshold": 0.02,
+      "value": 0.022661559304626086
+    },
+    "planar_waist_deviation_max": {
+      "note": "largest relative deviation of a tweezer radius from the reference spot; worst of the planar instances must be < PASS_PLANAR_WAIST_DEVIATION_MAX = 0.05",
+      "pass": true,
+      "threshold": 0.05,
+      "value": 0.01598786427356358
+    },
+    "probe_budget_overruns": {
+      "note": "number of probe requests refused because a probe budget was exhausted; must be 0",
+      "pass": true,
+      "threshold": 0,
+      "value": 0
+    },
+    "wall_clock_overruns": {
+      "note": "number of sessions stopped at the wall-clock budget without final waveforms; must be 0",
+      "pass": true,
+      "threshold": 0,
+      "value": 0
+    }
+  }
+}

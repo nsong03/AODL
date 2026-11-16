@@ -15,9 +15,10 @@ used.
 
 Points (0 ... 100 per instance, :func:`instance_points`)
 --------------------------------------------------------
-Each axis of :data:`LADDERS` contributes ``weight * clip((value - zero) / (full - zero),
+Each axis of :data:`POINT_SCALES` contributes ``weight * clip((value - zero) / (full - zero),
 0, 1)``: no credit at ``zero``, full credit at ``full``, linear between.  The ``full``
-levels are the pass thresholds below.  An instance without accepted final waveforms
+levels are the pass thresholds below.  The credit of the three axes in
+:data:`NEEDS_ARRAY` is multiplied by the credit of ``spots_detected_min``.  An instance without accepted final waveforms
 scores 0.  ``overall_score`` is the mean over all instances.
 
 Rubric (:func:`build_rubric`)
@@ -157,21 +158,21 @@ def threshold(kind: str, key: str) -> tuple[str, float]:
     return name, float(globals()[name])
 
 
-#: Points ladders: ``(metric key, weight, zero-credit level per kind)``.  The full-credit
+#: Point scales: ``(metric key, weight, zero-credit level per kind)``.  The full-credit
 #: level is the pass threshold of the metric.  Weights sum to 100.
-LADDERS = (
+POINT_SCALES = (
     ("spots_detected_min", 10.0, {"planar": 90.0, "displaced": 90.0}),
-    ("lateral_error_rms_um", 15.0, {"planar": 1.0, "displaced": 1.0}),
-    ("axial_error_rms_um", 10.0, {"planar": 2.0, "displaced": 3.0}),
-    ("astigmatism_max_um", 5.0, {"planar": 5.0, "displaced": 7.0}),
-    ("waist_deviation_max", 5.0, {"planar": 0.5, "displaced": 1.0}),
-    ("strehl_min", 10.0, {"planar": 0.3, "displaced": 0.3}),
-    ("peak_uniformity_cv_max", 15.0, {"planar": 0.3, "displaced": 0.4}),
-    ("peak_temporal_cv_max", 10.0, {"planar": 0.3, "displaced": 0.5}),
-    ("total_trap_power_temporal_cv", 5.0, {"planar": 0.2, "displaced": 0.3}),
+    ("lateral_error_rms_um", 15.0, {"planar": 0.5, "displaced": 0.5}),
+    ("axial_error_rms_um", 10.0, {"planar": 1.0, "displaced": 1.5}),
+    ("astigmatism_max_um", 5.0, {"planar": 2.5, "displaced": 3.5}),
+    ("waist_deviation_max", 5.0, {"planar": 0.25, "displaced": 0.5}),
+    ("strehl_min", 10.0, {"planar": 0.5, "displaced": 0.4}),
+    ("peak_uniformity_cv_max", 15.0, {"planar": 0.10, "displaced": 0.15}),
+    ("peak_temporal_cv_max", 10.0, {"planar": 0.10, "displaced": 0.25}),
+    ("total_trap_power_temporal_cv", 5.0, {"planar": 0.08, "displaced": 0.12}),
     ("mean_trap_power_ppb", 5.0, {"planar": 0.0, "displaced": 0.0}),
     ("in_trap_power_fraction_min", 5.0, {"planar": 0.0, "displaced": 0.0}),
-    ("stray_peak_ratio_max", 5.0, {"planar": 1.0, "displaced": 1.0}),
+    ("stray_peak_ratio_max", 5.0, {"planar": 0.5, "displaced": 0.5}),
 )
 
 
@@ -184,13 +185,24 @@ def _lerp(value: float, zero: float, full: float) -> float:
     return float(min(max((value - zero) / (full - zero), 0.0), 1.0))
 
 
+#: Axes that only mean something for an array that is actually there: their credit is
+#: multiplied by the credit of ``spots_detected_min``.  (Without this, putting all the
+#: light into a single spot would earn the power and purity points.)
+NEEDS_ARRAY = ("mean_trap_power_ppb", "in_trap_power_fraction_min", "stray_peak_ratio_max")
+
+
 def instance_points(kind: str, metrics: dict | None) -> float:
     """Points of one instance from its metrics (0 without metrics)."""
     if not metrics:
         return 0.0
+    credit = {
+        key: _lerp(metrics.get(key), zero[kind], threshold(kind, key)[1])
+        for key, _, zero in POINT_SCALES
+    }
     total = 0.0
-    for key, weight, zero in LADDERS:
-        total += weight * _lerp(metrics.get(key), zero[kind], threshold(kind, key)[1])
+    for key, weight, _ in POINT_SCALES:
+        factor = credit["spots_detected_min"] if key in NEEDS_ARRAY else 1.0
+        total += weight * credit[key] * factor
     return round(total, 6)
 
 
@@ -325,26 +337,41 @@ def build_report(records: list[dict]) -> dict:
     }
 
 
+#: Numerical libraries are held to one thread inside a session worker, so that sessions
+#: running side by side do not fight over cores and results do not depend on ``jobs``.
+_THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
+
+
 def grade(instances: list[Instance], submission: str | os.PathLike, jobs: int = 1) -> dict:
     """Run ``submission`` against every instance and return the report.
 
-    ``jobs > 1`` runs that many sessions at a time, each in its own worker process (the
-    solver is a further process below it).  The result does not depend on ``jobs``.
+    Every session runs in its own worker process (the solver is a further process below
+    it); ``jobs`` is the number of sessions run at a time.  The result does not depend
+    on ``jobs``.
     """
     work = [(instance, str(submission)) for instance in instances]
-    if jobs > 1 and len(work) > 1:
+    if not work:
+        return build_report([])
+    saved = {name: os.environ.get(name) for name in _THREAD_VARIABLES}
+    try:
+        for name in _THREAD_VARIABLES:
+            os.environ[name] = "1"
         context = multiprocessing.get_context("spawn")
-        with context.Pool(min(int(jobs), len(work))) as pool:
+        with context.Pool(max(1, min(int(jobs), len(work)))) as pool:
             records = pool.map(_run_one, work, chunksize=1)
-    else:
-        records = [_run_one(job) for job in work]
+    finally:
+        for name, value in saved.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
     return build_report(records)
 
 
 __all__ = [
     "CRITERIA",
     "KINDS",
-    "LADDERS",
+    "POINT_SCALES",
     "N_EVAL",
     "PASS_SCORE",
     "build_report",

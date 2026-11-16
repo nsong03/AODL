@@ -171,8 +171,8 @@ Rubric: for each kind, the worst value over the instances of that kind must meet
 plus: final waveforms accepted on every instance; no probe refused for budget; no session
 stopped at the wall-clock budget; overall score ≥ @SCORE@.
 
-Points: each instance earns 0 … 100 from piecewise-linear ladders on twelve of these
-metrics (`LADDERS` in `tweezerlab/scoring.py`; full credit at the bar above); the overall
+Points: each instance earns 0 … 100 from piecewise-linear scales on twelve of these
+metrics (`POINT_SCALES` in `tweezerlab/scoring.py`; full credit at the bar above); the overall
 score is the mean over instances. A missing site enters every statistic with a penalty
 value, so partial arrays earn partial credit.
 

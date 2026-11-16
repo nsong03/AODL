@@ -1,0 +1,50 @@
+RUBRIC
+
+Every item is graded pass/fail from one key of grade_report.json (section "metrics"),
+which grader/grade.py produces by re-simulating the submitted waveforms.
+A key that is missing or not a finite number fails its item.
+
+== Task 1 ==
+ 1. Tweezer count: `task1.spots_detected_min` equals 100.
+ 2. RMS in-plane position error: `task1.lateral_error_rms_um` is below 0.1.
+ 3. Worst in-plane position error: `task1.lateral_error_max_um` is below 0.25.
+ 4. Worst array-shape error: `task1.shape_error_max_um` is below 0.15.
+ 5. RMS axial position error: `task1.axial_error_rms_um` is below 0.2.
+ 6. Worst axial position error: `task1.axial_error_max_um` is below 0.5.
+ 7. Worst astigmatic focus split: `task1.astigmatism_max_um` is below 0.5.
+ 8. Worst spot-radius deviation: `task1.waist_deviation_max` is below 0.05.
+ 9. Worst spot ellipticity: `task1.ellipticity_max` is below 0.05.
+10. Worst Strehl-like peak ratio: `task1.strehl_min` is above 0.9.
+11. Worst-exposure intensity spread: `task1.peak_uniformity_cv_max` is below 0.03.
+12. Worst-exposure min/max intensity ratio: `task1.peak_min_over_max_worst_frame` is above 0.85.
+13. Worst single-tweezer intensity fluctuation: `task1.peak_temporal_cv_max` is below 0.03.
+14. Total tweezer power fluctuation: `task1.total_trap_power_temporal_cv` is below 0.02.
+15. Mean power per tweezer: `task1.mean_trap_power_ppb` is above 100.
+16. Smallest in-tweezer power fraction: `task1.in_trap_power_fraction_min` is above 0.5.
+17. Brightest parasitic spot: `task1.stray_peak_ratio_max` is below 1.25.
+
+== Task 2 ==
+18. Tweezer count: `task2.spots_detected_min` equals 100.
+19. RMS in-plane position error: `task2.lateral_error_rms_um` is below 0.1.
+20. Worst in-plane position error: `task2.lateral_error_max_um` is below 0.25.
+21. Worst array-shape error: `task2.shape_error_max_um` is below 0.15.
+22. Mean axial displacement: `task2.axial_position_mean_um` is above 9.8.
+23. RMS axial position error: `task2.axial_error_rms_um` is below 0.3.
+24. Worst axial position error: `task2.axial_error_max_um` is below 0.7.
+25. Worst astigmatic focus split: `task2.astigmatism_max_um` is below 0.7.
+26. Worst spot-radius deviation: `task2.waist_deviation_max` is below 0.15.
+27. Worst spot ellipticity: `task2.ellipticity_max` is below 0.15.
+28. Worst Strehl-like peak ratio: `task2.strehl_min` is above 0.75.
+29. Worst-exposure intensity spread: `task2.peak_uniformity_cv_max` is below 0.06.
+30. Worst-exposure min/max intensity ratio: `task2.peak_min_over_max_worst_frame` is above 0.75.
+31. Worst single-tweezer intensity fluctuation: `task2.peak_temporal_cv_max` is below 0.1.
+32. Total tweezer power fluctuation: `task2.total_trap_power_temporal_cv` is below 0.03.
+33. Mean power per tweezer: `task2.mean_trap_power_ppb` is above 20.
+34. Smallest in-tweezer power fraction: `task2.in_trap_power_fraction_min` is above 0.5.
+35. Brightest parasitic spot: `task2.stray_peak_ratio_max` is below 1.25.
+
+== General ==
+36. Task 1 file format: `task1.valid` equals 1.
+37. Task 1 amplitude limit: `task1.max_abs_sample` is at most 1.
+38. Task 2 file format: `task2.valid` equals 1.
+39. Task 2 amplitude limit: `task2.max_abs_sample` is at most 1.
