@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+2_challenge_setup/agent_facing/calibration/instances.json
+validation/reports/*.log
+grade.json
