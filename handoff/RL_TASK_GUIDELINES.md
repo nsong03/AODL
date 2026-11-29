@@ -1,0 +1,244 @@
+# RL Task Series — Design & Build Guidelines
+
+Scope: these guidelines govern **every task** in this repository (`rltasks`), past and
+future, regardless of domain. A task plan may add domain specifics but must not
+weaken anything here. Task plans should cite this document instead of restating it.
+
+---
+
+## 1. What a task is
+
+Each task trains and evaluates an AI agent's ability to **write an algorithm** that
+solves a closed-loop measurement/control/inference problem against a simulated
+apparatus. Every task has exactly four moving parts:
+
+1. **Simulation environment** — a Python package implementing the physics/mechanics
+   ("the apparatus") and the interaction boundary. Shared verbatim by both sides.
+2. **Solver agent** — receives `solver_bundle.zip`; produces ONE Python file (the
+   submission) implementing the required algorithm.
+3. **Grader agent** — receives `grader_bundle.zip`; runs the submission unchanged
+   against held-out test instances and emits a machine-readable score.
+4. **Hidden instance state** — the per-instance secret the solver must handle by
+   *measurement through the environment*, never by reading it (e.g., an unknown
+   distortion, an unknown system parameter, an unknown test configuration).
+
+A good task is one where (a) the score cannot be reached without genuinely solving
+the problem, (b) the score is computed entirely by code, with no human judgment, and
+(c) a strong solution is *known to exist* (proven by an internal reference solver
+before the task ships).
+
+## 2. Standard task folder structure
+
+Every task is a sibling folder at the repo root. Never modify an existing task
+folder when building a new one. Canonical layout:
+
+```
+<taskname>/
+├── README.md  requirements.txt  .gitignore
+├── 1_simulation_env/
+│   ├── README.md
+│   └── <simpackage>/            # physics + boundary + dataset + scoring modules
+├── 2_challenge_setup/
+│   ├── README.md
+│   └── agent_facing/            # exactly what the solver receives
+│       ├── PROMPT.md            # the task statement
+│       ├── make_instances.py    # (re)builds the visible calibration instances
+│       ├── calibration/         # committed: specs + example inputs; generated: instances
+│       └── submission/          # skeleton template + dev_score.py
+├── 3_grader/
+│   ├── README.md  requirements.txt
+│   ├── grade*.py                # the grading CLI
+│   └── grader_internal/         # secrets: held-out specs/seeds; NOT FOR THE SOLVER
+├── validation/                  # internal: reference/naive solvers, threshold
+│   └── redteam/                 #   calibration, anti-cheat probes. Ships in NEITHER zip.
+├── make_bundles.py              # deterministic zip builder + secret audit
+└── dist/
+    ├── solver_bundle.zip        # committed
+    └── grader_bundle.zip        # committed
+```
+
+Dependencies: keep minimal (`numpy`, `scipy` unless the domain truly needs more);
+identical `requirements.txt` at task root and grader. No test frameworks, no
+plotting libraries in shipped code.
+
+## 3. Solver/grader separation — strict criteria
+
+These are the non-negotiable rules. Every one of them must hold in every task.
+
+1. **Single-artifact handoff.** The ONLY thing that passes from solver to grader is
+   the one submission `.py` file. No configs, no data files, no side channels. The
+   grader imports and runs it unchanged.
+
+2. **Structural secrecy, not source scanning.** Anti-cheat is enforced by
+   architecture, never by inspecting the solver's code for "cheating patterns."
+   The submission runs in a **separate OS process** (spawned by a runner module);
+   all hidden instance state (ground truth, hidden parameters, held-out specs)
+   exists **only in the grader/parent process memory**. Nothing the child can
+   introspect — imports, globals, gc, stack frames — reaches a secret.
+
+3. **Narrow measurement interface.** The child talks to the parent only over an
+   explicit, minimal channel (atomic, sequence-numbered request/response files in a
+   private workdir). The op set is closed and enumerated (e.g., `public_info`,
+   `submit`/`probe`, `final`, `done`). Requests carry only algorithm outputs
+   (e.g., control patterns); responses carry only **physically measurable
+   observations with realistic noise** — never hidden state. If an observation
+   would let the solver trivially invert the secret (e.g., a noiseless
+   high-resolution record), degrade it the way a real instrument would.
+
+4. **Locked contracts.** Submission filename, entry-point function name, argument
+   object API, and every array format (dtype, shape, units, coordinate convention)
+   are fixed, documented identically in the template docstring, PROMPT.md, and the
+   grader, and validated at runtime. Any conforming submission grades with zero
+   modification. Contract changes after a task ships are forbidden.
+
+5. **Two disjoint datasets, public recipe.** The solver gets a visible
+   **calibration set** to develop against. The grader holds a **held-out
+   evaluation set** generated by the same public recipe but from an undisclosed
+   base seed, with seed streams split so nothing overlaps (`SeedSequence.spawn`).
+   Overfitting the calibration set must not transfer. Held-out instance
+   *definitions live only in* `grader_internal/` (code + secret seed; bulk data
+   generated on demand, never committed).
+
+6. **The grader trusts nothing.** Every metric is recomputed from the
+   environment's own ground-truth records (noiseless internal readouts, logged
+   per-query state). Numbers reported by the submission are never used for
+   scoring.
+
+7. **Hard budgets.** Interaction budgets (queries, episodes, wall-clock timeouts)
+   are enforced *inside the environment* (exceeding raises), advertised to the
+   solver via `public_info`, and checked again by the grader's rubric.
+
+8. **Determinism.** Instance construction and evaluation use fixed seeds; grading
+   the same submission twice yields byte-identical output. Session-level RNG
+   (camera noise etc.) is seeded per instance.
+
+9. **Crash containment.** A submission that crashes, hangs, returns malformed
+   output, or exceeds budgets on one instance receives a zero record for that
+   instance plus an `errors[]` entry; the grader never aborts and other instances
+   still count.
+
+10. **Bundle hygiene, audited.** `make_bundles.py` builds both zips from explicit
+    include manifests (never directory walks), deterministically (sorted members,
+    fixed timestamps/permissions ⇒ byte-identical rebuilds), and then **audits**:
+    the solver bundle must contain no member path or byte content matching secret
+    module names, secret seeds, held-out instance identifiers, or anything under
+    `validation/`; the grader bundle contains no solver-only materials. The build
+    hard-fails on any violation and prints manifests + SHA256.
+
+11. **Deployment note in READMEs.** The address-space boundary is airtight for
+    in-process introspection; operators must additionally run the solver child as
+    a separate user/container with only the channel workdir shared, so the
+    on-disk grader tree is unreachable too.
+
+## 4. Scoring, metrics, thresholds
+
+- **Metrics are quantitative, recomputable, and physically meaningful.** Each maps
+  to a stated capability the task trains.
+- **Every threshold is a named module constant** (e.g., `PASS_U = 0.985`), quoted
+  verbatim in rubric notes. No magic numbers inside formulas.
+- **Points ladder:** total score in [0, 100], composed of per-axis piecewise-linear
+  ladders (`_lerp`-style) so partial credit is smooth; plus binary **gates**
+  combined into `overall_pass`.
+- **Output contract:** the grader emits JSON
+  `{<task>: {points, per_instance[...]}, rubric: {criterion: {value, threshold,
+  pass, note}}, errors[], overall_score, overall_pass}` and exits 0/1 on
+  `overall_pass`. Empty/failed sections report `pass: null`, never a spurious pass.
+- **Thresholds must be earned, not guessed.** Before a task ships, gate G6
+  (threshold calibration) runs the internal **reference solver** (a genuinely
+  strong solution) and the internal **naive baseline** (a plausible weak solution)
+  over ALL instances, then fixes each bar so that: reference clears every gate
+  **with stated margin**; naive **fails decisively** on the axes the task is meant
+  to separate. The invariant is the ordering-with-margin, not any particular
+  number. Bundles are rebuilt after constants are baked (they embed the grader).
+- **Anti-gaming review:** for each metric, write down the degenerate strategy that
+  maximizes it alone (do nothing, spam, park at endpoint, attenuate everything)
+  and verify another metric or gate blocks it.
+
+## 5. Agent-facing materials
+
+- **PROMPT.md** is the complete task statement: apparatus description, the
+  interaction API in a fenced code block, every scored metric with its numeric
+  bar, budgets, the exact submission contract, and the calibration set
+  description. Everything the solver needs; nothing secret. State the "one rule"
+  prominently: *the solver only ever sees observations through the environment.*
+- **Template** (`submission/<name>.py`): a bare skeleton — locked signature, a
+  docstring restating the full contract, safe utility helpers, and explicitly
+  fenced `# ===== COMPLETE ME (k/n) =====` blocks describing what each section
+  must accomplish. It must run end-to-end unedited (scoring ~0), so the pipeline
+  is provable without a working algorithm.
+- **dev_score.py**: solver self-scoring on the calibration set **through the same
+  process boundary the grader uses** — the dev loop and the grading loop must be
+  the same code path (shared scoring module).
+- **Documentation style:** long physics/derivation docstrings with literature
+  references; secret-side files open with a screaming `NOT FOR THE SOLVER`
+  banner; when a design decision fixes an exploit or a bug, keep a short
+  changelog paragraph in the docstring explaining what was wrong and why.
+
+## 6. Build workflow and model delegation
+
+Tasks are built by a two-tier agent workflow:
+
+- **Overseer ("Fable", the main session):** owns the plan, locks all cross-file
+  contracts *before* implementation starts, sequences the build, reviews diffs,
+  integrates, commits, and pushes. The overseer writes no bulk code itself unless
+  delegation fails.
+- **Builder subagents ("Opus"):** implement well-scoped file sets. Each builder
+  owns a **disjoint set of files** (no two builders touch the same file), receives
+  the locked contracts verbatim plus paths to reference implementations, and
+  smoke-tests its own output before reporting.
+- **Verifier subagent ("Opus", separate from builders):** runs the verification
+  gates, re-deriving every number independently — a builder never verifies its own
+  work.
+
+Standard build sequence (adapt names, keep the shape and order):
+
+| Stage | Owns | Depends on |
+|---|---|---|
+| SA-1 core simulation/physics | forward model, data-format contracts, copied utility modules | — |
+| SA-2 environment + boundary + datasets | instance class, channel, server/client, runner, dataset/spec tooling | SA-1 |
+| SA-3 agent-facing materials | PROMPT.md, skeleton template, dev scorer, calibration specs | SA-2 (∥ SA-4) |
+| SA-4 grader | scoring module, grading CLI, secret spec module | SA-2 (∥ SA-3) |
+| SA-5 validation suite | reference solver, naive baseline, threshold calibrator, red-team probes | SA-3, SA-4 |
+| SA-6 packaging | bundle builder, README final pass, committed zips | all gates below |
+
+Verification gates (verifier-run; a stage is not done until its gate is green):
+
+- **V1 — unit/physics sanity:** conservation laws, analytic invariants, geometry
+  correctness, contract validators (accept AND reject fixtures).
+- **V2 — end-to-end:** the unedited skeleton completes across the real subprocess
+  boundary; wall-clock is measured against the plan's budget table (re-budget with
+  named levers if >25% off).
+- **V3 — red team:** from a real child process, attempt to reach secrets
+  (introspection, filesystem walk, oversized/malformed requests, budget
+  overruns) and confirm every attempt fails structurally without killing the
+  parent.
+- **V4 — determinism:** grade the reference solution twice ⇒ byte-identical JSON.
+- **V5 — bundle audit:** independent re-grep of built zips for secrets; clean-dir
+  solver-bundle dev flow; grader-bundle grades reference (exit 0), skeleton
+  (~0, exit 1), and a crashing stub (zero record + errors[], grader survives);
+  rebuild ⇒ byte-identical.
+- **V6 — threshold calibration:** as §4; runs before final packaging; bundles
+  rebuilt afterward.
+
+**Compute budgeting:** before building, estimate wall-clock per interaction, per
+solver session at full budget, and per full grading run; put the table in the
+plan; re-measure at V2; keep named reduction levers. A task nobody can afford to
+grade is a failed task.
+
+**Commit policy:** incremental milestone commits with descriptive messages on the
+designated task branch; built `dist/*.zip` committed; generated bulk data
+(instances, phase screens, caches) gitignored; orchestration/planning documents
+are session artifacts and are NOT committed unless explicitly requested.
+
+## 7. Acceptance checklist (task is "done" when all boxes tick)
+
+- [ ] All gates V1–V6 green, verifier-reported.
+- [ ] Reference solver passes with margin; naive baseline fails decisively;
+      per-instance metric table reported.
+- [ ] Unedited skeleton runs end-to-end through the real boundary, scores ~0.
+- [ ] Both zips committed, byte-reproducible, audit-clean; solver zip contains no
+      secret by path or content.
+- [ ] From clean directories: solver-bundle dev flow works; grader-bundle grades a
+      submission with exit 0/1 semantics.
+- [ ] Existing task folders untouched (`git diff` empty outside the new folder).
+- [ ] PROMPT.md, template docstring, and grader enforce the identical contract.
