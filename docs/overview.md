@@ -26,6 +26,7 @@ Read it from the bottom up. Nothing below knows about anything above it, so maki
 | a file format for your AWG | `Waveforms.save` in [`waveform.py`](../src/aodlkit/waveform.py) |
 | one calibration measurement | [`calibrate/steps.py`](../src/aodlkit/calibrate/steps.py) |
 | the order of the measurements | [`calibrate/run.py`](../src/aodlkit/calibrate/run.py) |
+| how simulated atoms move | [`atoms.py`](../src/aodlkit/atoms.py) |
 | the errors the simulated bench hides | `HiddenErrors` in [`hardware/simulated.py`](../src/aodlkit/hardware/simulated.py) |
 
 `standalone/aodl_waveform.py` repeats the core of `waveform.py` in one file so that it can be copied elsewhere. If you change one, change the other; a test compares them.

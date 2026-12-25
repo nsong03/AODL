@@ -6,6 +6,7 @@ from aodl_waveform import aodl_waveform
 
 import aodlkit as ak
 from aodlkit.config import SIGN
+from aodlkit.optics import Microscope
 
 
 def test_paper_numbers():
@@ -193,3 +194,30 @@ def test_changing_the_lens_keeps_only_relative_scale():
     cal = ak.Calibration(velocity_ratio=(1.02, 1.00, 1.02, 1.04)).for_new_lens()
     assert np.mean(cal.velocity_ratio) == pytest.approx(1)
     assert cal.dilation[0] == pytest.approx(1.00 / 1.02)
+
+
+def test_from_tones_matches_from_frequencies():
+    def rise(t):
+        return 100 + 0.02 * np.asarray(t, float)
+
+    tones = [[ak.Tone(rise)], [ak.Tone(101.0)], [ak.Tone(100.0)], [ak.Tone(100.0)]]
+    one = ak.from_tones(tones, 40)
+    other = ak.from_frequencies(lambda t: (rise(t), 101, 100, 100), 40)
+    assert one.t0 == other.t0
+    assert one.samples.shape == other.samples.shape
+    # The phase origins differ, so compare the light.
+    config = ak.AODLConfig()
+    t, u = np.linspace(0, 40, 5), np.linspace(0, 10, 21)
+    seen = [Microscope(rf, config).line(0, t, u) for rf in (one, other)]
+    assert np.allclose(*seen, atol=2e-3)
+
+
+def test_from_tones_reports_the_level_of_one_tone():
+    quiet = [ak.Tone(100.0)]
+    pair = [ak.Tone(99.0, 1.0, 0.0), ak.Tone(101.0, lambda t: 0.5 + 0 * t, 0.25)]
+    rf = ak.from_tones([quiet, pair, quiet, quiet], 30)
+    assert np.abs(rf.samples).max() == pytest.approx(1)
+    light = Microscope(rf, ak.AODLConfig(), average=2.0).line(0, 15, [-8.08, 8.08])[0]
+    assert light == pytest.approx([1.0, 0.25], abs=0.01)
+    with pytest.raises(ValueError, match="Ax, Bx"):
+        ak.from_tones([quiet, quiet], 10)

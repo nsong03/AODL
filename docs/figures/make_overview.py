@@ -204,6 +204,7 @@ PLACES = {  # part: x, y, width, text, colour
     "calibrate": (3.55, 4.05, 3.2, "the four measurements,\nand the check afterwards", ORANGE),
     "optics": (7.5, 4.05, 2.7, "Microscope: the light\nany waveform makes", GREEN),
     "hardware": (3.55, 2.75, 3.2, "what an instrument must do,\nand a simulated bench", ORANGE),
+    "atoms": (7.5, 5.35, 2.7, "atoms rolling in\nthat light", GREEN),
     "waveform": (3.55, 1.45, 3.2, "path to notes to samples", BLUE),
     "trajectory": (0.45, 0.2, 2.7, "paths", BLUE),
     "calibration": (3.8, 0.2, 2.7, "the measured corrections", BLUE),
@@ -232,7 +233,7 @@ def code():
             arrow(ax, (near, y - 0.02), (far, y2 + height + 0.04), SOFT, width=1.7)
     for x, y, name, color in (
         (0.45, 5.75, "run it", GOLD), (0.45, 4.05, "calibrate", ORANGE),
-        (0.45, 1.75, "make RF", BLUE), (7.5, 5.35, "look and estimate", GREEN),
+        (0.45, 1.75, "make RF", BLUE), (7.5, 6.85, "look and estimate", GREEN),
     ):  # fmt: skip
         ax.text(x, y, name, fontsize=13, color=INK, weight="bold", va="center")
         ax.plot([x, x + 0.5], [y - 0.22] * 2, color=color, lw=4)
@@ -242,6 +243,7 @@ def code():
     for k, (name, text) in enumerate(
         (
             ("tutorials/", "learn the ideas (notebooks)"),
+            ("experiments/", "ideas for better waveforms"),
             ("web/", "try it in a browser, offline"),
             ("examples/", "short scripts to copy, and\na template for your bench"),
             ("standalone/", "make_waveforms alone,\nin one numpy-only file"),
@@ -250,7 +252,7 @@ def code():
             ("legacy/", "the earlier aodl package and\nAODL Studio, unchanged"),
         )
     ):
-        y = 7.0 - 1.0 * k
+        y = 7.05 - 0.9 * k
         ax.text(10.95, y, name, fontsize=12, weight="bold", color=INK, va="center")
         ax.text(10.95, y - 0.2, text, fontsize=10, color=SOFT, va="top", linespacing=1.3)
     save(fig, "overview_code")

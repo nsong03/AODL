@@ -409,6 +409,48 @@ def from_frequencies(
     return Waveforms(samples, config.sample_rate, -pad, {"config": config.to_dict()})
 
 
+@dataclass(frozen=True)
+class Tone:
+    """One note for :func:`from_tones`. Each part is a number, or a function of time [us]."""
+
+    frequency: Callable | float  #: [MHz]
+    amplitude: Callable | float = 1.0
+    phase: float = 0.0  #: at t = 0, in turns (1 is a full cycle)
+
+
+def from_tones(
+    channels: Sequence[Sequence[Tone]], duration: float, config: AODLConfig | None = None
+) -> Waveforms:
+    """Play any set of tones, each with its own frequency and loudness against time.
+
+    ``channels`` lists the tones of ``Ax, Bx, Ay, By``. Like :func:`from_frequencies` this is a
+    tool for experiments: nothing checks that the tones fit in the band or add up to a steady
+    trap. Times are those at which a tone acts at the beam centre; before and after the move
+    every tone holds its end values.
+    """
+    if len(channels) != 4:
+        raise ValueError("channels must list the tones of Ax, Bx, Ay and By")
+    config = config or AODLConfig()
+    pad = 1.25 * config.fill_time
+    count = int(np.ceil((duration + 2 * pad) * config.sample_rate))
+    emitted = -pad + np.arange(count) / config.sample_rate
+    moment = emitted + 0.5 * config.fill_time
+    acts = np.clip(moment, 0.0, duration)
+
+    def curve(value):
+        value = value(acts) if callable(value) else value
+        return np.broadcast_to(np.asarray(value, float), acts.shape)
+
+    out = np.zeros((4, count))
+    for ch, tones in enumerate(channels):
+        for tone in tones:
+            turns = _integrate(curve(tone.frequency), moment) + tone.phase
+            out[ch] += curve(tone.amplitude) * np.cos(2 * np.pi * turns)
+    peak = np.maximum(np.abs(out).max(axis=1, keepdims=True), 1e-12)
+    meta = {"config": config.to_dict(), "tone_level": [float(1 / p) for p in peak[:, 0]]}
+    return Waveforms((out / peak).astype(np.float32), config.sample_rate, -pad, meta)
+
+
 def _integrate(y: np.ndarray, t: np.ndarray) -> np.ndarray:
     """Running trapezoid integral that is zero at t = 0."""
     total = np.concatenate([[0.0], np.cumsum(0.5 * (y[1:] + y[:-1]) * np.diff(t))])

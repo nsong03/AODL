@@ -21,7 +21,9 @@ Open [`web/aodl_bench.html`](web/aodl_bench.html) in a browser (download it firs
 
 ## Learn how it works
 
-Four short notebooks build the idea up from one crystal. They need no optics background and every claim is measured in the simulator.
+Eleven short notebooks build the idea up from one crystal. They need no optics background, and the claims are checked in the simulator as you go.
+
+**The basics**
 
 | | |
 |---|---|
@@ -32,7 +34,35 @@ Four short notebooks build the idea up from one crystal. They need no optics bac
 
 ![An AODL pair moves a tweezer without blur](docs/figures/tutorial_pair.gif)
 
+**Going deeper**
+
+| | |
+|---|---|
+| [5. The endless tune](tutorials/5_the_endless_tune.ipynb) | the fading Shepard waveform in detail: the ladder, the loudness, the phases |
+| [6. The equations, one by one](tutorials/6_the_equations_one_by_one.ipynb) | the paper's supplement, term by term, each checked by a small simulation |
+
+**Kinds of movement**
+
+| | |
+|---|---|
+| [7. Planning a route](tutorials/7_planning_a_route.ipynb) | hop over other atoms, share out the band, fly a 3D tour |
+| [8. Moving an array](tutorials/8_moving_an_array.ipynb) | slide, lift and stretch a grid, and how fast each may be |
+| [9. Carrying an atom](tutorials/9_carrying_an_atom.ipynb) | what the move does to the atom, and which ramp to use |
+
+**The bench**
+
+| | |
+|---|---|
+| [10. Setting up the rig](tutorials/10_setting_up_the_rig.ipynb) | build the simulated bench step by step, then swap in real equipment |
+| [11. How auto-alignment works](tutorials/11_how_auto_alignment_works.ipynb) | the four measurements, one at a time, checked against the hidden truth |
+
+![Hopping over a row of atoms](docs/figures/lesson_hop.gif)
+
 Then read **[Limits](docs/limits.md)**: how high, how many, which ghosts appear, and how steady a moving array is.
+
+## Ideas for doing better
+
+[`experiments/`](experiments/README.md) holds four ideas that change only the waveforms: faster moves, steadier light high up, fainter ghosts and more light. They are tested in simulation only.
 
 ## Install
 
@@ -107,6 +137,7 @@ Lengths are for the 100 mm camera lens, where the tweezer radius is 17 um. A cal
 - [Quick guide](docs/guide.md): recipes for the common jobs, and what error messages mean
 - [Overview](docs/overview.md): diagrams of what it does and how the code is organised
 - [Tutorials](tutorials): the concepts, step by step
+- [Experiments](experiments/README.md): four ideas for better performance, with the mathematics
 - [Limits](docs/limits.md): what the device cannot do, with numbers
 - [Theory](docs/theory.md): the formulas, sign conventions and design choices
 - [Calibration](docs/calibration.md): what each step measures and why, and how to connect hardware
@@ -121,6 +152,7 @@ src/aodlkit/
   waveform.py      path -> tones -> samples
   calibration.py   the correction, and its JSON file
   optics.py        a perfect microscope: see the light any waveforms make
+  atoms.py         fly simulated atoms through that light
   limits.py        range and array-size formulas
   hardware/        interfaces to equipment, and a simulated bench behind them
   calibrate/       the measurements, using only those interfaces
@@ -128,6 +160,7 @@ src/aodlkit/
 standalone/        the waveform function as a single file
 web/               the interactive page (edit src/, then run build.py)
 tutorials/         notebooks
+experiments/       ideas for better waveforms, tested in simulation
 tests/ examples/ docs/
 legacy/            the earlier `aodl` planner, simulator and web app, kept for reference
 ```
@@ -140,7 +173,7 @@ pytest
 ruff check . && ruff format --check .
 ```
 
-The full suite takes about two minutes; `pytest --ignore tests/test_calibrate.py` takes about 40 seconds.
+The full suite runs every notebook and takes a few minutes. `pytest -n auto` runs it on all cores. For a quick check use `pytest -k "not notebook and not calibrate"`.
 
 ## Earlier version
 

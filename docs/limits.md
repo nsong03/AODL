@@ -37,7 +37,7 @@ Height is set by how *fast* the tones sweep ([tutorial 3](../tutorials/3_moving_
 
 That is 320 us at 10 um and 48 us at 68 um. Equal time above and below the plane refunds the budget.
 
-**2. For ever, with fading tones.** Each hand-over must last at least about two aperture fill times (2 x 11.5 us), or the two sides of the beam see different stages of the fade and the trap dips:
+**2. For ever, with fading tones.** Each hand-over must last at least about two aperture fill times (2 x 11.5 us), or the two sides of the beam see different stages of the fade and the trap dips ([experiment 2](../experiments/2_quicker_hand_overs.ipynb) pushes this further):
 
 ```
 |Z|  <=  lambda F^2 / v^2  x  eta D / tau          D <= (B - |x|/K) / (M + eta)
@@ -102,7 +102,7 @@ While a tone hands over, the old tone on A also pairs with the new tone on B, an
 | One tweezer | `K D` to either side, 129 um here | 0.5 of the tweezer | during hand-overs |
 | Array | one extra column or row on each side, **one site spacing out** | up to 0.95 of a site | during hand-overs |
 
-For an array this is unavoidable: the entering B tone must already be on when the new A tone appears, and until then it pairs with the old one. They last a fraction `eta` of the time for x and again for y, so with `eta=0.5` one is always present. If the target array has the same spacing as a static one, the ghosts fall exactly on its sites.
+For an array with equally loud tones this is unavoidable: the entering B tone must already be on when the new A tone appears, and until then it pairs with the old one. ([Experiment 3](../experiments/3_fewer_ghosts.ipynb) makes the ghosts fainter by giving up the equal loudness.) They last a fraction `eta` of the time for x and again for y, so with `eta=0.5` one is always present. If the target array has the same spacing as a static one, the ghosts fall exactly on its sites.
 
 What to do:
 

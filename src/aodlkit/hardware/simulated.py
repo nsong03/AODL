@@ -168,7 +168,6 @@ class _Bench:
         self.stages = (stage_a, stage_b)
         self._rng = np.random.default_rng(seed)
         self._cache: tuple[Waveforms | None, np.ndarray | None] = (None, None)
-        self._kernel: np.ndarray | None = None
 
     def _envelopes(self) -> np.ndarray:
         """Complex drive envelope of the loaded record, relative to the band centre."""
@@ -182,9 +181,11 @@ class _Bench:
             freq = np.arange(size) * record.sample_rate / size
             f0 = self.config.f_center
             detuning = np.clip((freq - f0) / (0.5 * self.config.bandwidth), -1.5, 1.5)
+            # Reading between samples in a straight line dims a tone by sinc^2; undo that here.
+            brighten = 1 / np.sinc((freq - f0) / record.sample_rate) ** 2
             for ch in range(4):
                 response = np.sqrt(1 - self.errors.rolloff[ch] * detuning**2)
-                spectrum[ch] *= np.where(freq < record.sample_rate / 2, 2 * response, 0)
+                spectrum[ch] *= np.where(freq < record.sample_rate / 2, 2 * response * brighten, 0)
             t = np.arange(count) / record.sample_rate
             z = ifft(spectrum, axis=1, workers=4)[:, :count] * np.exp(-2j * np.pi * f0 * t)
             if self.errors.saturation:
@@ -246,18 +247,19 @@ class _Bench:
         focal = c.focal_length * e.focal_length
         z = self.z_stage.position - e.focus_z
         reach = 0.5 * pixel * np.hypot(*shape) + max(map(abs, e.camera_shift))
-        step = min(pixel, 0.25 * c.waist)
-        axis_um = np.arange(-reach, reach + step, step)
         profiles = []
         for axis in (0, 1):
             q, field = self.pupil(axis, t)
             lens = np.exp(1j * np.pi * z * q**2 / (c.wavelength * focal**2))
             norm = np.exp(-((q / c.beam_radius) ** 2)).sum()
-            if self._kernel is None or self._kernel.shape[1] != axis_um.size:
-                turns = np.outer(q, axis_um) / (c.wavelength * focal)
-                self._kernel = np.exp(-2j * np.pi * turns).astype(np.complex64)
-            amplitude = (field * lens).astype(np.complex64) @ self._kernel
-            profiles.append(np.abs(amplitude / norm) ** 2)
+            # The final lens takes a Fourier transform. Zero padding sets the step on the camera.
+            extent = c.wavelength * focal / (q[1] - q[0])
+            size = next_fast_len(int(np.ceil(extent / min(pixel, 0.25 * c.waist))))
+            step = extent / size
+            edge = min(int(np.ceil(reach / step)), (size - 1) // 2)
+            axis_um = step * np.arange(-edge, edge + 1)
+            amplitude = fft((field * lens).astype(np.complex64), size, axis=1, workers=4)
+            profiles.append(np.abs(amplitude[:, np.arange(-edge, edge + 1)] / norm) ** 2)
 
         lit = [_bright(p.sum(0)) for p in profiles]
         if None in lit:
@@ -277,8 +279,8 @@ class _Bench:
         u = (np.arange(c0, c1) - 0.5 * shape[1]) * pixel - e.camera_shift[0]
         w = ((np.arange(r0, r1) - 0.5 * shape[0]) * pixel - e.camera_shift[1])[:, None]
         at = [
-            (cos * w - sin * u + reach) / step - y0,
-            (cos * u + sin * w + reach) / step - x0,
+            (cos * w - sin * u) / step + edge - y0,
+            (cos * u + sin * w) / step + edge - x0,
         ]
         lit_patch = np.maximum(map_coordinates(patch, at, order=3), 0)
         return slice(r0, r1), slice(c0, c1), lit_patch

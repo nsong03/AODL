@@ -49,9 +49,9 @@ class Microscope:
         self._axis_level = np.square(rf.meta.get("tone_level", [1.0] * 4)).reshape(2, 2).prod(1)
         self._bench = rig.camera._bench
 
-    def pupil(self, axis: int, t) -> tuple[np.ndarray, np.ndarray]:
+    def pupil(self, axis: int, t, points: int = 640) -> tuple[np.ndarray, np.ndarray]:
         """Position across the beam [um], and the field there at each time ``t`` [us]."""
-        return self._bench.pupil(axis, np.atleast_1d(np.asarray(t, float)) - self.rf.t0)
+        return self._bench.pupil(axis, np.atleast_1d(np.asarray(t, float)) - self.rf.t0, points)
 
     def _moments(self) -> tuple[np.ndarray, np.ndarray]:
         """Times around ``t`` to average over, and their weights (a smooth window).

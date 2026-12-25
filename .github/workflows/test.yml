@@ -13,4 +13,6 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e .[dev]
       - run: ruff check . && ruff format --check .
-      - run: pytest
+      - run: pytest -n auto
+        env:
+          OMP_NUM_THREADS: 1

@@ -135,4 +135,4 @@ If you calibrate with one final lens and then swap it for another, load the file
 | `do not deflect in opposite directions` | two cables are swapped, or a wrong diffraction order | check the wiring: `Ax, Bx, Ay, By` |
 | `camera saturated` | too bright even at the shortest exposure | add a neutral density filter |
 
-For what the device cannot do however it is driven, see [limits](limits.md).
+For what the device cannot do, see [limits](limits.md). For ideas that push some of them back, see the [experiments](../experiments/README.md).

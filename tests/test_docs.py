@@ -18,6 +18,8 @@ def test_local_links_exist(request):
         root / "README.md",
         *(root / "docs").glob("*.md"),
         *(root / "tutorials").glob("*.ipynb"),
+        *(root / "experiments").glob("*.ipynb"),
+        root / "experiments" / "README.md",
     ]
     for page in pages:
         for link in re.findall(r"\]\(([^)#\s]+)", page.read_text(encoding="utf-8")):

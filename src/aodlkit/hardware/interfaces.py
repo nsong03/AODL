@@ -101,7 +101,7 @@ class Rig:
         for _ in range(12):
             frame = np.asarray(cam.grab(), float)
             self.shots += 1
-            background = float(np.median(frame))
+            background = float(np.median(frame[::3, ::3]))
             fill = (float(frame.max()) - background) / (cam.full_scale - background)
             saturated = frame.max() >= cam.full_scale
             if not saturated and (fill > 0.3 or cam.exposure >= hi):

@@ -12,7 +12,16 @@ from .trajectory import (
     parametric,
     waypoints,
 )
-from .waveform import RangeError, TonePlan, Waveforms, from_frequencies, make_waveforms, plan
+from .waveform import (
+    RangeError,
+    Tone,
+    TonePlan,
+    Waveforms,
+    from_frequencies,
+    from_tones,
+    make_waveforms,
+    plan,
+)
 
 __version__ = "0.2.0"
 
@@ -22,11 +31,13 @@ __all__ = [
     "AODLConfig",
     "Calibration",
     "RangeError",
+    "Tone",
     "TonePlan",
     "Trajectory",
     "Waveforms",
     "from_frequencies",
     "from_samples",
+    "from_tones",
     "helix",
     "hold",
     "line",
