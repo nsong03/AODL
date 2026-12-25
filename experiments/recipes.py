@@ -39,7 +39,8 @@ def lead(path, config=None, atom=None):
     Two small shifts, both proportional to the acceleration:
 
     * the atom hangs behind the tweezer that pulls it, so go ahead by that much;
-    * the tweezer is late in corners, because the beam averages over the sound inside it.
+    * the tweezer cuts corners, because the beam averages over the sound inside it, so it already
+      leads a little by itself.
 
     ``path`` should rest for 10 us or so at both ends. Only sideways motion is corrected.
     """
