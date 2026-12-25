@@ -5,9 +5,11 @@
 - Quick guide (`docs/guide.md`) and overview diagrams (`docs/overview.md`).
 - Tutorial animations now trace the laser through the crystals and lenses, run slower and pause on the key moment.
 - Seven more tutorials: the endless tune, the paper's equations, routes, arrays, atoms, the rig and auto-alignment.
-- Four experiments with new waveforms in `experiments/` (simulation only).
+- Eight experiments with new waveforms in `experiments/` (simulation only). Four of them are about keeping ghosts off other atoms while an array lifts, turns and stretches.
+- Nine more animations, and longer explanations, in the tutorials on 3D motion, staying up and arrays.
 - `aodlkit.atoms` flies classical atoms through the light of any waveforms.
 - `Tone` and `from_tones` play any list of notes on each crystal.
+- `carry(..., storage=1)` shows what a passing array does to an atom at rest in its own tweezer.
 - The simulated camera is about three times faster, with the same pictures.
 - Fixed: the simulated bench dimmed high notes by a fraction of a percent when it read between samples.
 

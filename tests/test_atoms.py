@@ -43,3 +43,16 @@ def test_only_the_aodl_keeps_atoms_on_a_fast_move():
     ordinary = Microscope(ak.from_frequencies(lone, time + tail), config)
     assert aodl.survival > 0.95
     assert carry(ordinary, path, time + tail, atoms=100).survival < 0.05
+
+
+def test_a_far_tweezer_does_not_touch_an_atom_at_rest():
+    config = ak.AODLConfig()
+    path = ak.hold((0, 0, 0), 60)
+    scope = Microscope(ak.make_waveforms(path), config)
+    for far in (60.0, 91.0, 108.0):  # 91 um is where a coarse grid would fold it back
+
+        def rest(t, x=far):
+            return np.stack([x + 0 * np.asarray(t, float), 0 * t, 0 * t])
+
+        flight = carry(scope, rest, 60, atoms=40, storage=1.0)
+        assert flight.energy.max() < 0.06

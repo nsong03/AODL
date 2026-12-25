@@ -66,6 +66,7 @@ def carry(
     start_energy: float = 0.05,
     step: float = 0.05,
     seed: int = 0,
+    storage: float = 0.0,
 ) -> Flight:
     """Fly atoms along ``path`` in the light seen by ``scope``.
 
@@ -73,6 +74,9 @@ def carry(
     energy, ``start_energy`` trap depths above the bottom, in a random direction. The light is
     computed on a grid that rides along with the path, 4 waists and 5 Rayleigh ranges wide;
     outside it atoms fly freely.
+
+    ``storage`` adds a perfect tweezer of its own on the path, that many trap depths deep. With a
+    fixed path and ``storage=1`` this shows what a passing array does to an atom at rest.
     """
     atom, c = atom or Atom(), scope.config
     count = int(np.ceil(duration / 0.25)) + 1
@@ -103,7 +107,19 @@ def carry(
         weight = t / frames[1] - frame
         x, dx, xz = read((light[0], *slope[0]), 0, frame, weight, r)
         y, dy, yz = read((light[1], *slope[1]), 1, frame, weight, r)
-        return atom.depth * np.stack([dx * y, x * dy, xz * y + x * yz]), x * y
+        pull = atom.depth * np.stack([dx * y, x * dy, xz * y + x * yz])
+        if storage:
+            wide = 1 + (r[2] / c.rayleigh_range) ** 2
+            beam = 2 * (r[0] ** 2 + r[1] ** 2) / (wide * c.waist**2)
+            deep = storage * atom.depth * np.exp(-beam) / wide
+            pull -= deep * np.stack(
+                [
+                    4 * r[0] / (wide * c.waist**2),
+                    4 * r[1] / (wide * c.waist**2),
+                    2 * r[2] / (wide * c.rayleigh_range**2) * (1 - beam),
+                ]
+            )
+        return pull, x * y
 
     # The atoms start at rest on average in a perfect tweezer at the start of the path.
     rng = np.random.default_rng(seed)
@@ -139,14 +155,21 @@ def _grid(scope, axis, t, where, side, along):
     """Light of one axis around the path: shape (times, along, side)."""
     c = scope.config
     scale = c.wavelength * c.focal_length
+    fine, _ = scope.pupil(axis, t[:1], points=576)
+    ride = where[axis][:, None] * fine - where[2][:, None] * fine**2 / (2 * c.focal_length)
+    ride = np.exp(-2j * np.pi / scale * ride).astype(np.complex64)
+    # Seen from the path, the field near it varies slowly, so a quarter of the points will do.
+    # Smooth before thinning out: otherwise tweezers 91 um away fold back onto the atoms.
+    q = fine.reshape(-1, 4).mean(1)
+    gap = q[1] - q[0]
+    thin = np.clip(1 - np.abs(fine[:, None] - q) / gap, 0, None).astype(np.float32)
+    lens = np.exp(1j * np.pi / (scale * c.focal_length) * np.outer(along, q**2))
+    kernel = np.exp(-2j * np.pi / scale * np.outer(q, side)) / np.sinc(gap * side / scale) ** 2
+    to_light = (lens.T[:, :, None] * kernel[:, None, :]).reshape(q.size, -1).astype(np.complex64)
     total = 0.0
     for shift, weight in zip(*scope._moments(), strict=True):
-        q, field = scope.pupil(axis, t + shift, points=144)
-        turns = where[axis][:, None] * q - where[2][:, None] * q**2 / (2 * c.focal_length)
-        field = (field * np.exp(-2j * np.pi / scale * turns)).astype(np.complex64)
-        lens = np.exp(1j * np.pi / (scale * c.focal_length) * np.outer(along, q**2))
-        kernel = np.exp(-2j * np.pi / scale * np.outer(q, side)).astype(np.complex64)
-        part = [np.abs((field * row) @ kernel) ** 2 for row in lens.astype(np.complex64)]
-        total = total + weight * np.stack(part, dtype=np.float32)
-    norm = np.exp(-((q / c.beam_radius) ** 2)).sum() ** 2
-    return np.moveaxis(total, 0, 1) / (norm * scope._axis_level[axis])
+        field = (scope.pupil(axis, t + shift, points=fine.size)[1] * ride) @ thin
+        near = field @ to_light
+        total = total + np.float32(weight) * (near.real**2 + near.imag**2)
+    norm = np.exp(-((fine / c.beam_radius) ** 2)).sum() ** 2
+    return total.reshape(len(t), along.size, side.size) / (norm * scope._axis_level[axis])

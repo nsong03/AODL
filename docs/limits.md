@@ -112,6 +112,8 @@ What to do:
 - Lower `eta` for fewer ghosts, at the cost of height.
 - For one tweezer, leave `tone_spacing` alone: the default pushes ghosts as far out as they go.
 
+In simulation, other waveforms do much better: swap [half the array at once](../experiments/5_swap_half_the_array.ipynb) (ghosts at a quarter, not 0.95), [aim the ghosts](../experiments/6_aim_the_ghosts.ipynb) between other atoms, or [pick the moment](../experiments/7_pick_the_moment.ipynb) of each swap. [Experiment 8](../experiments/8_a_busy_flight.ipynb) does this for an array that lifts, turns, stretches and lands on an occupied upper floor.
+
 *A note on the paper:* the text of its supplement puts the ghosts at `+/-2 lambda F D / v`. Its Table I, and this simulation, give half that, `+/-lambda F D / v`.
 
 ### Mixing ghosts

@@ -14,7 +14,7 @@ BOOKS = [
 
 
 def test_all_notebooks_are_found():
-    assert len(BOOKS) == 15
+    assert len(BOOKS) == 19
 
 
 @pytest.mark.parametrize("path", BOOKS, ids=[f"{p.parent.name}-{p.stem}" for p in BOOKS])

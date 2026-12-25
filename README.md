@@ -62,7 +62,9 @@ Then read **[Limits](docs/limits.md)**: how high, how many, which ghosts appear,
 
 ## Ideas for doing better
 
-[`experiments/`](experiments/README.md) holds four ideas that change only the waveforms: faster moves, steadier light high up, fainter ghosts and more light. They are tested in simulation only.
+[`experiments/`](experiments/README.md) holds eight ideas that change only the waveforms. Four are about speed and light: faster moves, steadier light high up, fainter ghosts, more light. The other four are about keeping ghosts away from other atoms while an array lifts, turns and stretches. They are tested in simulation only.
+
+![Eight tweezers fly to an occupied upper floor](docs/figures/ghost_upstairs.gif)
 
 ## Install
 
@@ -137,7 +139,7 @@ Lengths are for the 100 mm camera lens, where the tweezer radius is 17 um. A cal
 - [Quick guide](docs/guide.md): recipes for the common jobs, and what error messages mean
 - [Overview](docs/overview.md): diagrams of what it does and how the code is organised
 - [Tutorials](tutorials): the concepts, step by step
-- [Experiments](experiments/README.md): four ideas for better performance, with the mathematics
+- [Experiments](experiments/README.md): eight ideas for better performance, with the mathematics
 - [Limits](docs/limits.md): what the device cannot do, with numbers
 - [Theory](docs/theory.md): the formulas, sign conventions and design choices
 - [Calibration](docs/calibration.md): what each step measures and why, and how to connect hardware
