@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AODL bench</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#15171a,#f0f1f2);--soft:light-dark(#5c6066,#a3a8af);
+--line:light-dark(#d9dce0,#33363b);--field:light-dark(#eef0f2,#1b1d21);--accent:light-dark(#c8102e,#ff5a6e);
+--c0:light-dark(#257de0,#338ced);--c1:light-dark(#f47230,#e76624);--c2:light-dark(#00b894,#00a888);--c3:light-dark(#f2a600,#d28e05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1320px;margin:auto;padding:0 20px}
+header{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-block:16px 12px}
+h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:4px;min-height:40px;padding:6px 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--accent);border-color:var(--accent);color:light-dark(#fff,#15171a);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stage{background:var(--field);width:100%}
+.stage canvas{display:block;width:100%;height:min(42vh,400px);touch-action:none;cursor:grab;max-width:1600px;margin:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.3fr) minmax(0,.8fr);gap:28px;padding-block:18px}
+.cols.two{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+@media(max-width:960px){.cols,.cols.two{grid-template-columns:minmax(0,1fr)}}
+canvas.plot{display:block;width:100%;height:250px;cursor:crosshair}
+#tones{height:380px}
+canvas.cam{display:block;width:100%;aspect-ratio:1;background:#000}
+.note{color:var(--soft);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px;margin:0}
+label{display:block;font-size:14px}output{font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:4px 0;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left}thead th{color:var(--soft)}
+pre{background:var(--field);padding:12px;overflow-x:auto;font-size:13px;line-height:1.5;margin:0 0 8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <h1>AODL bench</h1>
+ <div class="row" role="tablist">
+  <button id="tab-bench" role="tab" aria-selected="true">Calibrate the bench</button>
+  <button id="tab-fly" role="tab" aria-selected="false">Fly a tweezer</button>
+  <button id="tab-idea" role="tab" aria-selected="false">The core idea</button>
+ </div>
+</header>
+
+<section id="bench">
+ <div class="stage"><canvas id="scene" tabindex="0" aria-label="3D view of the optical bench. Drag to turn it, scroll to zoom."></canvas></div>
+ <main>
+  <div class="row" style="padding-top:14px"><button class="go" id="run">Run all steps</button><span class="row" id="steps"></span></div>
+  <div class="cols">
+   <div>
+    <h2 id="title"></h2><p id="text"></p>
+    <div class="row" id="scans" style="margin-bottom:8px"></div>
+    <label><span id="knob"></span> <output id="value"></output><input id="scrub" type="range" min="0" max="1" step="0.001"></label>
+    <p class="note" id="caption"></p>
+   </div>
+   <div><canvas id="strip" class="plot" style="height:120px"></canvas><canvas id="plot" class="plot"></canvas></div>
+   <div><canvas id="cam" class="cam" width="220" height="220"></canvas><p class="note" id="camnote"></p></div>
+  </div>
+  <div class="cols two">
+   <div>
+    <h2>A bench with hidden errors</h2>
+    <p>Each new bench has random timing, magnification and alignment errors. Calibration works from the camera image alone and never reads the hidden values.</p>
+    <div class="row"><button id="new">New bench</button><button id="ideal">Perfect bench</button></div>
+   </div>
+   <table><thead><tr><th>Quantity</th><th>Hidden</th><th>Found</th></tr></thead><tbody id="results"></tbody></table>
+  </div>
+ </main>
+</section>
+
+<section id="fly" hidden>
+ <div class="stage"><canvas id="sky" tabindex="0" aria-label="3D view of the tweezer path. Drag to turn it, scroll to zoom."></canvas></div>
+ <main>
+  <div class="cols two">
+   <div>
+    <h2>Any path becomes four RF signals</h2>
+    <p>The difference between the A and B frequencies steers the tweezer. Sweeping both together focuses it above or below the plane. A sweep would soon run out of bandwidth, so each tone hands over to a fresh one.</p>
+    <div class="row" style="margin-bottom:8px"><select id="path" aria-label="Path"></select><button id="play" aria-pressed="true">Pause</button></div>
+    <label>Height <output id="zv"></output><input id="z" type="range" min="0" max="12" step="0.5" value="8"></label>
+    <label>Duration <output id="tv"></output><input id="dur" type="range" min="100" max="800" step="20" value="700"></label>
+    <label>Time <output id="nv"></output><input id="now" type="range" min="0" max="1" step="0.001" value="0"></label>
+    <p class="note" id="flynote"></p>
+   </div>
+   <div><canvas id="tones" class="plot"></canvas>
+    <p class="note">RF frequency against time. Line opacity shows tone power. The shaded bands mark hand-overs.</p></div>
+  </div>
+  <div class="cols two"><div><h2>The same path in Python</h2><p class="note">This page computes a preview. The package produces the samples.</p><button id="copy">Copy</button></div><pre id="code"></pre></div>
+ </main>
+</section>
+<section id="idea" hidden>
+ <main>
+  <div class="cols two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+   <div>
+    <h2>The beam hears the last few notes at once</h2>
+    <p>Sound takes about 5 us to cross the beam, so one side hears a newer note than the other. The two crystals carry their sound in opposite directions. A ray is steered by the gap between the lines where it passes through.</p>
+    <canvas id="notes" class="plot" style="cursor:default"></canvas>
+   </div>
+   <div>
+    <h2>Where the rays meet</h2>
+    <p id="verdict" aria-live="polite" style="min-height:3em"></p>
+    <canvas id="rays" class="plot" style="cursor:default"></canvas>
+    <p class="note" id="where"></p>
+   </div>
+  </div>
+  <div class="row" id="presets" style="margin-bottom:14px"></div>
+  <div class="cols two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));padding-top:0">
+   <div>
+    <label>Note on A <output id="noteAv"></output><input id="noteA" type="range" min="-1.2" max="1.2" step="0.01"></label>
+    <label>Sweep of A <output id="sweepAv"></output><input id="sweepA" type="range" min="-1.5" max="1.5" step="0.01"></label>
+   </div>
+   <div>
+    <label>Note on B <output id="noteBv"></output><input id="noteB" type="range" min="-1.2" max="1.2" step="0.01"></label>
+    <label>Sweep of B <output id="sweepBv"></output><input id="sweepB" type="range" min="-1.5" max="1.5" step="0.01"></label>
+   </div>
+  </div>
+ </main>
+</section>
+<footer class="note" style="padding-block:10px 30px">Simulation of the device in Lu et al., arXiv:2510.11451: 808 nm light, 90 to 110 MHz drive, 7.5 mm crystals. Bench view uses a 100 mm lens; the other views use a 6.5 mm effective focal length. Beam angles and the camera travel are exaggerated for visibility.</footer>
+
+<script src="scene.js"></script>
+<script src="physics.js"></script>
+<script src="bench.js"></script>
+<script src="fly.js"></script>
+<script src="idea.js"></script>
+</body>
+</html>

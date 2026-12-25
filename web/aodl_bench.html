@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AODL bench</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#15171a,#f0f1f2);--soft:light-dark(#5c6066,#a3a8af);
+--line:light-dark(#d9dce0,#33363b);--field:light-dark(#eef0f2,#1b1d21);--accent:light-dark(#c8102e,#ff5a6e);
+--c0:light-dark(#257de0,#338ced);--c1:light-dark(#f47230,#e76624);--c2:light-dark(#00b894,#00a888);--c3:light-dark(#f2a600,#d28e05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1320px;margin:auto;padding:0 20px}
+header{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-block:16px 12px}
+h1{font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:4px;min-height:40px;padding:6px 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--accent);border-color:var(--accent);color:light-dark(#fff,#15171a);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stage{background:var(--field);width:100%}
+.stage canvas{display:block;width:100%;height:min(42vh,400px);touch-action:none;cursor:grab;max-width:1600px;margin:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.3fr) minmax(0,.8fr);gap:28px;padding-block:18px}
+.cols.two{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+@media(max-width:960px){.cols,.cols.two{grid-template-columns:minmax(0,1fr)}}
+canvas.plot{display:block;width:100%;height:250px;cursor:crosshair}
+#tones{height:380px}
+canvas.cam{display:block;width:100%;aspect-ratio:1;background:#000}
+.note{color:var(--soft);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px;margin:0}
+label{display:block;font-size:14px}output{font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:4px 0;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left}thead th{color:var(--soft)}
+pre{background:var(--field);padding:12px;overflow-x:auto;font-size:13px;line-height:1.5;margin:0 0 8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <h1>AODL bench</h1>
+ <div class="row" role="tablist">
+  <button id="tab-bench" role="tab" aria-selected="true">Calibrate the bench</button>
+  <button id="tab-fly" role="tab" aria-selected="false">Fly a tweezer</button>
+  <button id="tab-idea" role="tab" aria-selected="false">The core idea</button>
+ </div>
+</header>
+
+<section id="bench">
+ <div class="stage"><canvas id="scene" tabindex="0" aria-label="3D view of the optical bench. Drag to turn it, scroll to zoom."></canvas></div>
+ <main>
+  <div class="row" style="padding-top:14px"><button class="go" id="run">Run all steps</button><span class="row" id="steps"></span></div>
+  <div class="cols">
+   <div>
+    <h2 id="title"></h2><p id="text"></p>
+    <div class="row" id="scans" style="margin-bottom:8px"></div>
+    <label><span id="knob"></span> <output id="value"></output><input id="scrub" type="range" min="0" max="1" step="0.001"></label>
+    <p class="note" id="caption"></p>
+   </div>
+   <div><canvas id="strip" class="plot" style="height:120px"></canvas><canvas id="plot" class="plot"></canvas></div>
+   <div><canvas id="cam" class="cam" width="220" height="220"></canvas><p class="note" id="camnote"></p></div>
+  </div>
+  <div class="cols two">
+   <div>
+    <h2>A bench with hidden errors</h2>
+    <p>Each new bench has random timing, magnification and alignment errors. Calibration works from the camera image alone and never reads the hidden values.</p>
+    <div class="row"><button id="new">New bench</button><button id="ideal">Perfect bench</button></div>
+   </div>
+   <table><thead><tr><th>Quantity</th><th>Hidden</th><th>Found</th></tr></thead><tbody id="results"></tbody></table>
+  </div>
+ </main>
+</section>
+
+<section id="fly" hidden>
+ <div class="stage"><canvas id="sky" tabindex="0" aria-label="3D view of the tweezer path. Drag to turn it, scroll to zoom."></canvas></div>
+ <main>
+  <div class="cols two">
+   <div>
+    <h2>Any path becomes four RF signals</h2>
+    <p>The difference between the A and B frequencies steers the tweezer. Sweeping both together focuses it above or below the plane. A sweep would soon run out of bandwidth, so each tone hands over to a fresh one.</p>
+    <div class="row" style="margin-bottom:8px"><select id="path" aria-label="Path"></select><button id="play" aria-pressed="true">Pause</button></div>
+    <label>Height <output id="zv"></output><input id="z" type="range" min="0" max="12" step="0.5" value="8"></label>
+    <label>Duration <output id="tv"></output><input id="dur" type="range" min="100" max="800" step="20" value="700"></label>
+    <label>Time <output id="nv"></output><input id="now" type="range" min="0" max="1" step="0.001" value="0"></label>
+    <p class="note" id="flynote"></p>
+   </div>
+   <div><canvas id="tones" class="plot"></canvas>
+    <p class="note">RF frequency against time. Line opacity shows tone power. The shaded bands mark hand-overs.</p></div>
+  </div>
+  <div class="cols two"><div><h2>The same path in Python</h2><p class="note">This page computes a preview. The package produces the samples.</p><button id="copy">Copy</button></div><pre id="code"></pre></div>
+ </main>
+</section>
+<section id="idea" hidden>
+ <main>
+  <div class="cols two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+   <div>
+    <h2>The beam hears the last few notes at once</h2>
+    <p>Sound takes about 5 us to cross the beam, so one side hears a newer note than the other. The two crystals carry their sound in opposite directions. A ray is steered by the gap between the lines where it passes through.</p>
+    <canvas id="notes" class="plot" style="cursor:default"></canvas>
+   </div>
+   <div>
+    <h2>Where the rays meet</h2>
+    <p id="verdict" aria-live="polite" style="min-height:3em"></p>
+    <canvas id="rays" class="plot" style="cursor:default"></canvas>
+    <p class="note" id="where"></p>
+   </div>
+  </div>
+  <div class="row" id="presets" style="margin-bottom:14px"></div>
+  <div class="cols two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));padding-top:0">
+   <div>
+    <label>Note on A <output id="noteAv"></output><input id="noteA" type="range" min="-1.2" max="1.2" step="0.01"></label>
+    <label>Sweep of A <output id="sweepAv"></output><input id="sweepA" type="range" min="-1.5" max="1.5" step="0.01"></label>
+   </div>
+   <div>
+    <label>Note on B <output id="noteBv"></output><input id="noteB" type="range" min="-1.2" max="1.2" step="0.01"></label>
+    <label>Sweep of B <output id="sweepBv"></output><input id="sweepB" type="range" min="-1.5" max="1.5" step="0.01"></label>
+   </div>
+  </div>
+ </main>
+</section>
+<footer class="note" style="padding-block:10px 30px">Simulation of the device in Lu et al., arXiv:2510.11451: 808 nm light, 90 to 110 MHz drive, 7.5 mm crystals. Bench view uses a 100 mm lens; the other views use a 6.5 mm effective focal length. Beam angles and the camera travel are exaggerated for visibility.</footer>
+
+<script>
+// A small 3D painter on a 2D canvas: enough for boxes, tubes, lines and labels.
+'use strict';
+const css = name => {
+  const probe = css.probe ||= document.body.appendChild(Object.assign(document.createElement('i'), { hidden: true }));
+  probe.style.color = `var(${name})`;
+  return getComputedStyle(probe).color;
+};
+const rgba = (color, alpha) => {
+  const n = color.match(/[\d.]+/g).map(Number);
+  const s = color.startsWith('color(') ? 255 : 1;
+  return `rgba(${n[0] * s},${n[1] * s},${n[2] * s},${alpha})`;
+};
+const fitCanvas = canvas => {
+  const r = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * r) || canvas.height !== Math.round(h * r)) {
+    canvas.width = Math.round(w * r); canvas.height = Math.round(h * r);
+  }
+  const g = canvas.getContext('2d');
+  g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  return [g, w, h];
+};
+
+class Scene {
+  constructor(canvas, view, redraw) {
+    Object.assign(this, { canvas, view, items: [] });
+    let last = null;
+    canvas.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointerup', () => { last = null; });
+    canvas.addEventListener('pointermove', e => {
+      if (!last) return;
+      this.turn((e.clientX - last[0]) * .006, (e.clientY - last[1]) * .006);
+      last = [e.clientX, e.clientY]; redraw();
+    });
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault(); this.zoom(Math.exp(e.deltaY * .001)); redraw();
+    }, { passive: false });
+    canvas.addEventListener('keydown', e => {
+      const d = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[e.key];
+      if (d) this.turn(...d); else if (e.key === '+') this.zoom(.9); else if (e.key === '-') this.zoom(1.1); else return;
+      e.preventDefault(); redraw();
+    });
+  }
+  turn(dx, dy) { this.view.yaw += dx; this.view.pitch = Math.max(-1.4, Math.min(1.4, this.view.pitch + dy)); }
+  zoom(k) { this.view.dist = Math.max(this.view.near, Math.min(this.view.far, this.view.dist * k)); }
+  begin() {
+    [this.g, this.w, this.h] = fitCanvas(this.canvas);
+    this.items = [];
+    const { yaw, pitch } = this.view;
+    this.m = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
+    // Fit the subject on narrow screens as well as wide ones.
+    this.f = Math.min(this.w / this.view.width, this.h / this.view.height) * this.view.base;
+  }
+  project([x, y, z]) {
+    const [cy, sy, cp, sp] = this.m, c = this.view.target;
+    x -= c[0]; y -= c[1]; z -= c[2];
+    const u = cy * x + sy * z, d = -sy * x + cy * z;
+    const v = cp * y - sp * d, depth = sp * y + cp * d;
+    const k = this.f / (this.view.dist - depth);
+    return [this.w / 2 + u * k, this.h / 2 - v * k, depth];
+  }
+  add(depth, draw) { this.items.push([depth, draw]); }
+  poly(points, fill, stroke, bias = 0, width = 1) {
+    const p = points.map(q => this.project(q));
+    this.add(p.reduce((s, q) => s + q[2], 0) / p.length + bias, g => {
+      g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath();
+      if (fill) { g.fillStyle = fill; g.fill(); }
+      if (stroke) { g.strokeStyle = stroke; g.lineWidth = width; g.stroke(); }
+    });
+  }
+  line(points, stroke, width = 1.5, bias = 0, dash = []) {
+    const p = points.map(q => this.project(q));
+    this.add(p.reduce((s, q) => s + q[2], 0) / p.length + bias, g => {
+      g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]));
+      g.strokeStyle = stroke; g.lineWidth = width; g.setLineDash(dash); g.stroke(); g.setLineDash([]);
+    });
+  }
+  box([x, y, z], [a, b, c], color, alpha, bias = 0) {
+    const v = [-1, 1].flatMap(i => [-1, 1].flatMap(j => [-1, 1].map(k => [x + i * a, y + j * b, z + k * c])));
+    for (const [f, shade] of [[[0, 1, 3, 2], .75], [[4, 5, 7, 6], .75], [[0, 1, 5, 4], .5], [[2, 3, 7, 6], 1], [[0, 2, 6, 4], .85], [[1, 3, 7, 5], .85]])
+      this.poly(f.map(i => v[i]), rgba(color, alpha * shade), rgba(color, Math.min(1, alpha + .35)), bias);
+  }
+  disc([x, y, z], r, color, alpha) {
+    const ring = Array.from({ length: 40 }, (_, i) => [x, y + r * Math.sin(i * Math.PI / 20), z + r * Math.cos(i * Math.PI / 20)]);
+    this.poly(ring, rgba(color, alpha), rgba(color, .8));
+  }
+  label(p, text, color, dy = 0) {
+    const q = this.project(p), narrow = this.w < 600;
+    if (narrow) text = text.split(' on ')[0];
+    this.add(1e6, g => {
+      g.font = `${narrow ? 11 : 13}px "Helvetica Neue",Arial,sans-serif`; g.textAlign = 'center'; g.fillStyle = color;
+      text.split('\n').forEach((s, i) => g.fillText(s, q[0], q[1] + dy + 16 * i));
+    });
+  }
+  end() { this.items.sort((a, b) => a[0] - b[0]); for (const [, draw] of this.items) draw(this.g); }
+}
+
+// Simple chart. series: {x, y, color, dots, name, width}. Returns the x scale for scrubbing.
+function chart(canvas, series, { xlabel, ylabel, mark, zero, y0, y1 }) {
+  const [g, w, h] = fitCanvas(canvas), L = 58, R = 14, T = 26, B = 40;
+  const xs = series.flatMap(s => [s.x[0], s.x[s.x.length - 1]]), ys = series.flatMap(s => Array.from(s.y));
+  const a = Math.min(...xs), b = Math.max(...xs);
+  let lo = y0 ?? Math.min(...ys, ...(zero ? [0] : [])), hi = y1 ?? Math.max(...ys);
+  const room = (hi - lo || 1) * .08; if (y0 === undefined) lo -= room; if (y1 === undefined) hi += room;
+  const X = v => L + (v - a) / (b - a) * (w - L - R), Y = v => h - B - (v - lo) / (hi - lo) * (h - T - B);
+  const soft = css('--soft'), rule = css('--line'), ink = css('--ink');
+  g.font = '13px "Helvetica Neue",Arial,sans-serif'; g.lineWidth = 1; g.fillStyle = soft; g.strokeStyle = rule;
+  const ticks = (p, q, n) => {
+    const raw = (q - p) / n, e = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 5, 10].find(m => m * e >= raw) * e, out = [];
+    for (let v = Math.ceil(p / s) * s; v <= q + 1e-9; v += s) out.push(+v.toFixed(9));
+    return out;
+  };
+  g.textAlign = 'right';
+  for (const v of ticks(lo, hi, 4)) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - R, Y(v)); g.stroke(); g.fillText(v, L - 7, Y(v) + 4); }
+  g.textAlign = 'center';
+  for (const v of ticks(a, b, Math.max(3, w / 90))) g.fillText(v, X(v), h - B + 17);
+  g.fillText(xlabel, (L + w - R) / 2, h - 6);
+  g.textAlign = 'left'; g.fillText(ylabel, 4, 15);
+  let nx = w - R; g.textAlign = 'right';
+  for (const s of series.filter(s => s.name).reverse()) {
+    g.fillStyle = ink; g.fillText(s.name, nx, 15); nx -= g.measureText(s.name).width + 8;
+    g.fillStyle = s.color; g.fillRect(nx - 10, 6, 10, 10); nx -= 24;
+  }
+  for (const s of series) {
+    g.strokeStyle = g.fillStyle = s.color; g.lineWidth = s.width || 2;
+    if (s.dots) for (let i = 0; i < s.x.length; i++) { g.beginPath(); g.arc(X(s.x[i]), Y(s.y[i]), 3.2, 0, 7); g.fill(); }
+    else { g.beginPath(); s.x.forEach((v, i) => i ? g.lineTo(X(v), Y(s.y[i])) : g.moveTo(X(v), Y(s.y[i]))); g.stroke(); }
+  }
+  if (mark) {
+    g.strokeStyle = ink; g.lineWidth = 1; g.beginPath(); g.moveTo(X(mark[0]), T); g.lineTo(X(mark[0]), h - B); g.stroke();
+    if (mark[1] !== undefined) { g.fillStyle = css('--accent'); g.strokeStyle = css('--bg'); g.lineWidth = 2; g.beginPath(); g.arc(X(mark[0]), Y(mark[1]), 6, 0, 7); g.fill(); g.stroke(); }
+  }
+  return px => Math.max(0, Math.min(1, (px - L) / (w - L - R)));
+}
+</script>
+<script>
+// The same optics as aodlkit/hardware/simulated.py, reduced to what a web page needs.
+// Units: um, us, MHz. Channels: Ax Bx Ay By. Positions q are in the frame of the light.
+'use strict';
+const LAMBDA = .808, SOUND = 650, HALF = 3750, BEAM = 1520, FOCAL = 1e5, TAU = 2 * HALF / SOUND;
+const K0 = LAMBDA * FOCAL / SOUND, SIDE = [-1, 1, -1, 1], NQ = 256;
+const Q = Float64Array.from({ length: NQ }, (_, i) => HALF * 1.1 * (2 * (i + .5) / NQ - 1));
+const NORM = Q.reduce((s, q) => s + Math.exp(-((q / BEAM) ** 2)), 0);
+
+// Drive envelopes: f(u) -> [re, im], u = time at which the sample should reach the beam centre.
+const steady = df => u => [Math.cos(2 * Math.PI * df * u), -Math.sin(2 * Math.PI * df * u)];
+const pulse = (center, fwhm) => u => [Math.exp(-2.7726 * ((u - center) / fwhm) ** 2), 0];
+
+// Light in the pupil along one axis at time t.
+function pupil(bench, axis, t, drives, stageA, stageB) {
+  const re = new Float64Array(NQ), im = new Float64Array(NQ), m = bench.mag[axis];
+  const oa = bench.offA[axis] + stageA[axis], ob = bench.offB[axis] + stageB[axis];
+  const da = bench.delay[2 * axis], db = bench.delay[2 * axis + 1];
+  for (let i = 0; i < NQ; i++) {
+    const q = Q[i], a = q - oa, b = q / m - ob;
+    if (Math.abs(a) > HALF || Math.abs(b) > HALF) continue;
+    const A = drives[2 * axis](t - da + a / SOUND), B = drives[2 * axis + 1](t - db - b / SOUND);
+    const w = Math.exp(-((q / BEAM) ** 2)) / NORM;
+    re[i] = w * (A[0] * B[0] - A[1] * B[1]); im[i] = w * (A[0] * B[1] + A[1] * B[0]);
+  }
+  return [re, im];
+}
+// Intensity at positions x in the plane z.
+function focusTo([re, im], z, xs) {
+  return Float64Array.from(xs, x => {
+    let u = 0, v = 0;
+    for (let i = 0; i < NQ; i++) if (re[i] || im[i]) {
+      const p = Math.PI * z * Q[i] ** 2 / (LAMBDA * FOCAL ** 2) - 2 * Math.PI * x * Q[i] / (LAMBDA * FOCAL);
+      const c = Math.cos(p), s = Math.sin(p);
+      u += re[i] * c - im[i] * s; v += re[i] * s + im[i] * c;
+    }
+    return u * u + v * v;
+  });
+}
+const power = ([re, im]) => { let s = 0; for (let i = 0; i < NQ; i++) s += re[i] ** 2 + im[i] ** 2; return s * NQ / 3; };
+const grid = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+
+// Small fits.
+function solve(A, y) {
+  const n = y.length, M = A.map((r, i) => [...r, y[i]]);
+  for (let i = 0; i < n; i++) {
+    let p = i; for (let k = i; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[p][i])) p = k;
+    [M[i], M[p]] = [M[p], M[i]];
+    for (let k = 0; k < n; k++) if (k !== i) { const f = M[k][i] / M[i][i]; for (let j = i; j <= n; j++) M[k][j] -= f * M[i][j]; }
+  }
+  return M.map((r, i) => r[n] / r[i]);
+}
+function polyfit(x, y, deg, w = x.map(() => 1)) {
+  const A = [], b = [];
+  for (let i = 0; i <= deg; i++) {
+    A.push(Array.from({ length: deg + 1 }, (_, j) => x.reduce((s, v, k) => s + w[k] * v ** (i + j), 0)));
+    b.push(x.reduce((s, v, k) => s + w[k] * y[k] * v ** i, 0));
+  }
+  return solve(A, b);
+}
+// Gaussian fit: a parabola through log(y), weighted so that the bright points decide.
+function gaussFit(x, y) {
+  const top = Math.max(...y), keep = x.map((_, i) => i).filter(i => y[i] > .1 * top);
+  const c = polyfit(keep.map(i => x[i]), keep.map(i => Math.log(y[i])), 2, keep.map(i => y[i] ** 2));
+  const mid = -c[1] / (2 * c[2]);
+  return { center: mid, curve: v => Math.exp(c[0] + c[1] * v + c[2] * v * v) };
+}
+// Midpoint between the two half-height crossings.
+function edgeFit(x, y) {
+  const half = Math.max(...y) / 2, cross = [];
+  for (let i = 1; i < x.length; i++) if ((y[i] - half) * (y[i - 1] - half) < 0)
+    cross.push(x[i - 1] + (x[i] - x[i - 1]) * (half - y[i - 1]) / (y[i] - y[i - 1]));
+  return (cross[0] + cross[cross.length - 1]) / 2;
+}
+</script>
+<script>
+// The calibration bench: every step is a scan that can be scrubbed by hand or played through.
+'use strict';
+const $ = id => document.getElementById(id);
+const steadyDrive = steady(0), STEADY = [0, 0, 0, 0].map(() => steadyDrive), FAR = 9000, NAMES = ['Ax', 'Bx', 'Ay', 'By'];
+const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rand = m => (2 * Math.random() - 1) * m, noisy = v => v * (1 + .01 * (Math.random() + Math.random() - 1));
+let bench, steps, state = { step: 0, scan: 0, at: .5 }, found = new Set(), playing = null, slow = 0;
+
+function newBench(perfect) {
+  const r = m => perfect ? 0 : rand(m);
+  bench = {
+    delay: [r(1.2), r(1.2), r(1.2), r(1.2)], mag: [1 + r(.03), 1 + r(.03)],
+    offA: [r(900), r(900)], offB: [r(900), r(900)], z0: r(2500),
+  };
+  found = new Set();
+  measure();
+}
+
+// Do every scan once. Later steps use the results of earlier ones, as on a real bench.
+function measure() {
+  const none = [0, 0], result = {};
+  const flash = (drives, A, B, ts) => {
+    const still = [0, 1].map(a => drives[2 * a] === steadyDrive ? power(pupil(bench, a, 0, drives, A, B)) : null);
+    return ts.reduce((s, t) => {
+      const px = still[0] ?? power(pupil(bench, 0, t, drives, A, B));
+      return s + (px < 1e-7 ? 0 : px * (still[1] ?? power(pupil(bench, 1, t, drives, A, B))));
+    }, 0);
+  };
+
+  // 1. Focus
+  const zs = grid(-6000, 6000, 41), lens = pupil(bench, 0, 0, STEADY, none, none);
+  const radius = zs.map(z => {
+    const xs = grid(-260, 260, 131), I = focusTo(lens, z - bench.z0, xs), top = Math.max(...I);
+    let s = 0, m = 0; xs.forEach((x, i) => { if (I[i] > .02 * top) { s += I[i]; m += I[i] * x * x; } });
+    return noisy(2 * Math.sqrt(m / s));
+  });
+  const c = polyfit(zs, radius.map(v => v * v), 2);
+  result.z0 = -c[1] / (2 * c[2]);
+  const focus = [{ name: 'Camera z', x: zs, y: radius, unit: 'mm', div: 1e3, curve: z => Math.sqrt(Math.max(0, c[0] + c[1] * z + c[2] * z * z)), best: result.z0 }];
+
+  // 2. Apertures
+  const A = [0, 0], B = [0, 0], center = [];
+  for (const [pair, axis] of [['B', 0], ['B', 1], ['A', 0], ['A', 1]]) {
+    const xs = grid(-6000, 6000, 41), own = pair === 'A' ? A : B, before = [[...A], [...B]];
+    const y = xs.map(s => { own[axis] = s; return noisy(flash(STEADY, A, B, [0])); });
+    own[axis] = edgeFit(xs, y);
+    center.push({ name: `Pair ${pair}, ${'xy'[axis]}`, pair, axis, x: xs, y, unit: 'mm', div: 1e3, best: own[axis], before });
+  }
+  Object.assign(result, { A, B });
+
+  // 3. Frequency scale
+  const dfs = grid(-8.5, 8.5, 13), scale = NAMES.map((name, ch) => {
+    const axis = ch >> 1;
+    const y = dfs.map(df => {
+      const guess = SIDE[ch] * df * K0, xs = grid(guess - 90, guess + 90, 91);
+      const I = focusTo(pupil(bench, axis, 0, STEADY.map((d, k) => k === ch ? steady(df) : d), A, B), 0, xs);
+      let s = 0, m = 0; xs.forEach((x, i) => { s += I[i]; m += I[i] * x; });
+      return m / s + rand(.25);
+    });
+    const fit = polyfit(dfs, y, 1);
+    return { name, ch, x: dfs, y: y.map((v, i) => v - SIDE[ch] * K0 * dfs[i]), unit: 'MHz', div: 1, curve: d => fit[0] + fit[1] * d - SIDE[ch] * K0 * d, ratio: K0 / Math.abs(fit[1]) };
+  });
+  result.ratio = scale.map(s => s.ratio);
+
+  // 4. Timing
+  const shifts = grid(-6, 6, 49), burst = grid(-7, 7, 57), on = steadyDrive, lag = [0, 0];
+  const timing = [0, 1].map(axis => {
+    const make = s => [0, 1, 2, 3].map(ch => ch >> 1 === axis ? pulse(SIDE[ch] * s / 2, 1) : on);
+    const y = shifts.map(s => noisy(flash(make(s), A, B, burst))), fit = gaussFit(shifts, y);
+    lag[axis] = -fit.center;
+    return { name: ['Ax with Bx', 'Ay with By'][axis], axis, x: shifts, y, unit: 'us', div: 1, make, curve: fit.curve, best: fit.center };
+  });
+  const sync = (tx, ty) => [tx, tx, ty, ty].map((t, ch) => pulse(t - SIDE[ch] * lag[ch >> 1] / 2, 2));
+  const pairs = s => sync(-s / 2, s / 2), fine = grid(-7, 7, 113);
+  const yb = shifts.map(s => noisy(flash(pairs(s), A, B, fine))), between = gaussFit(shifts, yb);
+  timing.push({ name: 'x with y', x: shifts, y: yb, unit: 'us', div: 1, make: pairs, curve: between.curve, best: between.center });
+  const together = pairs(between.center);
+  const yg = shifts.map(s => noisy(flash(together, A, B, grid(s - .15, s + .15, 5)))), gate = gaussFit(shifts, yg);
+  timing.push({ name: 'Shutter', x: shifts, y: yg, unit: 'us', div: 1, make: () => together, gate: true, curve: gate.curve, best: gate.center });
+  const mean = [gate.center + between.center / 2, gate.center - between.center / 2];
+  result.delay = SIDE.map((s, ch) => mean[ch >> 1] + s * lag[ch >> 1] / 2);
+  // What the delays really are once the crystals are centred.
+  result.trueDelay = SIDE.map((s, ch) => bench.delay[ch] - s * ((ch % 2 ? bench.offB : bench.offA)[ch >> 1] + (ch % 2 ? B : A)[ch >> 1]) / SOUND);
+
+  // 5. Check: hold a tweezer 3 mm out of plane, with and without the calibration.
+  const Z = 3000, step = 8, eta = .25;
+  const program = cal => NAMES.map((_, ch) => {
+    const axis = ch >> 1, r = cal ? result.ratio : [1, 1, 1, 1], d = cal ? result.delay[ch] : 0;
+    const rate = LAMBDA * Z / (K0 * K0 * (1 / r[2 * axis] + 1 / r[2 * axis + 1])), xi = axis ? .25 : -.25;
+    return u => {
+      u += d; let re = 0, im = 0; const g = rate * u / step + xi;
+      for (let n = Math.ceil(-g - .7); n <= -g + .7; n++) {
+        const a = Math.sqrt(Math.max(0, Math.cos(Math.PI / 2 * Math.min(1, Math.max(0, (Math.abs(g + n) - .5 * (1 - eta)) / eta)))));
+        const p = 2 * Math.PI * r[ch] * (rate * u * u / 2 + (n + xi) * step * u);
+        re += a * Math.cos(p); im -= a * Math.sin(p);
+      }
+      return [re, im];
+    };
+  });
+  const drives = { raw: program(false), cal: program(true) }, ts = grid(0, 210, 71), xs = grid(-110, 110, 34);
+  const look = (d, t) => {
+    const I = [0, 1].map(() => new Float64Array(xs.length)); let bright = 0;
+    for (let k = 0; k < 4; k++) {
+      const I1 = [0, 1].map(a => focusTo(pupil(bench, a, t + k / 4 / step / 2, d, A, B), Z, xs));
+      I1.forEach((v, a) => v.forEach((q, i) => { I[a][i] += q / 4; }));
+      bright += Math.max(...I1[0]) * Math.max(...I1[1]) / 4;
+    }
+    const mid = I.map(v => v.reduce((s, q, i) => s + q * xs[i], 0) / v.reduce((s, q) => s + q, 0));
+    return [Math.hypot(...mid), bright];
+  };
+  const raw = ts.map(t => look(drives.raw, t)), cal = ts.map(t => look(drives.cal, t)), best = Math.max(...cal.map(v => v[1]));
+  const check = [['Sideways error', 0, 'error (um)', 1], ['Brightness', 1, 'relative brightness', best]].map(([name, k, ylabel, unit]) =>
+    ({ name, x: ts, y: cal.map(v => v[k] / unit), raw: raw.map(v => v[k] / unit), ylabel, unit: 'us', div: 1, drives, Z }));
+
+  steps = [
+    { title: 'Focus', text: 'All four channels play their centre frequency. The camera moves along the beam, and the spot is smallest in the focal plane.', knob: 'Camera position', ylabel: 'spot radius (um)', scans: focus, view: 260 },
+    { title: 'Centre the crystals', text: 'Each pair rides its XY stage across the beam. The light dims when an edge of the crystal cuts the beam, so the middle lies halfway between the two edges. Skip this step if the pairs are on fixed mounts.', knob: 'Stage position', ylabel: 'relative power', scans: center, view: 110 },
+    { title: 'Frequency scale', text: 'Each channel steps across its band while the others wait. A relay that magnifies slightly makes B steer more or less per MHz than A. Stretching the B frequency range by the measured ratio corrects both steering and focusing.', knob: 'Tone, from band centre', ylabel: 'displacement beyond nominal (um)', scans: scale, view: 1250 },
+    { title: 'Timing', text: 'Short pulses of sound cross the beam from opposite sides. Light reaches the camera only where they overlap, so the spot is brightest when they meet at the centre of the beam. Any shift needed to get there is the timing error.', knob: 'Applied time shift', ylabel: 'relative power', scans: timing, view: 260 },
+    { title: 'Check', text: 'A tweezer is held 3 mm out of plane, which keeps every tone sweeping and handing over. Uncorrected, it slides sideways and jumps back at each hand-over. The same request with the calibration applied stays put.', knob: 'Time', ylabel: '', scans: check, view: 110 },
+  ];
+  steps.result = result;
+}
+
+function results() {
+  const r = steps.result, ns = v => `${(1e3 * v).toFixed(0)} ns`, mm = v => `${(v / 1e3).toFixed(2)} mm`;
+  const rows = [
+    [0, 'Focal plane', mm(bench.z0), mm(r.z0)],
+    [1, 'Pair A off centre (x, y)', bench.offA.map(mm).join(', '), r.A.map(v => mm(-v)).join(', ')],
+    [1, 'Pair B off centre (x, y)', bench.offB.map(mm).join(', '), r.B.map(v => mm(-v)).join(', ')],
+    [2, 'Relay magnification (x, y)', bench.mag.map(m => m.toFixed(4)).join(', '), [r.ratio[1] / r.ratio[0], r.ratio[3] / r.ratio[2]].map(m => m.toFixed(4)).join(', ')],
+    ...NAMES.map((n, i) => [3, `Delay of ${n}`, ns(r.trueDelay[i]), ns(r.delay[i])]),
+  ];
+  $('results').innerHTML = rows.map(([s, a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${found.has(s) ? c : 'not yet measured'}</td></tr>`).join('');
+}
+
+// What the hardware is doing at the current point of the current scan.
+function setup() {
+  const s = steps[state.step], scan = s.scans[state.scan], r = steps.result;
+  const x = scan.x[0] + state.at * (scan.x[scan.x.length - 1] - scan.x[0]);
+  const now = { x, scan, s, A: [...r.A], B: [...r.B], z: 0, drives: STEADY, df: [0, 0, 0, 0], times: [0], pulses: false };
+  if (state.step === 0) Object.assign(now, { A: [0, 0], B: [0, 0], z: x - bench.z0 });
+  if (state.step === 1) { [now.A, now.B] = scan.before.map(v => [...v]); now[scan.pair][scan.axis] = x; }
+  if (state.step === 2) { now.df[scan.ch] = x; now.drives = now.df.map(steady); }
+  if (state.step === 3) Object.assign(now, { drives: scan.make(x), pulses: true, times: scan.gate ? grid(x - .15, x + .15, 4) : grid(-7, 7, 71) });
+  if (state.step === 4) Object.assign(now, { drives: found.show === 'raw' ? scan.drives.raw : scan.drives.cal, z: scan.Z, times: [0, 1, 2, 3].map(k => x + k / 64) });
+  return now;
+}
+
+function drawCamera(now) {
+  const n = 110, v = now.s.view, xs = grid(-v, v, n), sum = new Float64Array(n * n);
+  for (const t of now.times) {
+    const p = [0, 1].map(a => pupil(bench, a, t, now.drives, now.A, now.B));
+    if (power(p[0]) * power(p[1]) < 1e-7) continue;
+    const I = p.map(q => focusTo(q, now.z, xs));
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) sum[j * n + i] += I[0][i] * I[1][n - 1 - j];
+  }
+  const top = Math.max(...sum), ref = [.25, 1, 1, 0, 0][state.step];
+  let full = ref ? Math.max(top, ref * .15) : top || 1;
+  if (state.step === 3) { // Show pulses on a fixed scale, so that the brightness change is visible.
+    full = now.scan.peak ||= (() => { const at = state.at; const b = now.scan; const best = (b.best - b.x[0]) / (b.x[b.x.length - 1] - b.x[0]); state.at = best; const m = setup(); state.at = at; return brightest(m); })();
+  }
+  const c = $('cam'), g = c.getContext('2d'), img = g.createImageData(n, n);
+  for (let i = 0; i < n * n; i++) {
+    const u = Math.min(1, sum[i] / full) ** .6;
+    img.data.set([255 * Math.min(1, u * 1.6), 255 * Math.max(0, u * 1.5 - .5), 255 * Math.max(0, u * 1.6 - .7), 255], 4 * i);
+  }
+  const small = drawCamera.tmp ||= Object.assign(document.createElement('canvas'), { width: n, height: n });
+  small.getContext('2d').putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = true; g.drawImage(small, 0, 0, c.width, c.height);
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(110, 0); g.lineTo(110, 220); g.moveTo(0, 110); g.lineTo(220, 110); g.stroke();
+  $('camnote').textContent = `Camera image, ${2 * v >= 1000 ? (2 * v / 1000).toFixed(1) + ' mm' : 2 * v + ' um'} wide`;
+}
+function brightest(now) {
+  return now.times.reduce((s, t) => { const p = [0, 1].map(a => focusTo(pupil(bench, a, t, now.drives, now.A, now.B), 0, [0])[0]); return s + p[0] * p[1]; }, 0) || 1;
+}
+
+// Where the sound is, as the light sees it.
+function drawStrip(now) {
+  const c = $('strip'); c.hidden = state.step !== 3; if (c.hidden) return;
+  const [g, w, h] = fitCanvas(c), axis = now.scan.axis ?? 0, X = q => w / 2 + q / 4400 * (w / 2 - 10), base = h - 26;
+  const ink = css('--ink'), soft = css('--soft');
+  const area = (f, color) => { g.fillStyle = color; g.beginPath(); g.moveTo(X(-HALF), base); for (let q = -HALF; q <= HALF; q += 60) g.lineTo(X(q), base - f(q) * (h - 50)); g.lineTo(X(HALF), base); g.fill(); };
+  area(q => Math.exp(-2 * (q / BEAM) ** 2), rgba(css('--accent'), .22));
+  const env = ch => q => {
+    const pair = ch % 2 ? bench.offB[axis] + now.B[axis] : bench.offA[axis] + now.A[axis], loc = ch % 2 ? q / bench.mag[axis] - pair : q - pair;
+    return now.drives[ch](slow - bench.delay[ch] - SIDE[ch] * loc / SOUND)[0];
+  };
+  [2 * axis, 2 * axis + 1].forEach(ch => {
+    const f = env(ch); area(f, rgba(css('--c' + ch), .65));
+    g.fillStyle = ink; g.font = '13px "Helvetica Neue",Arial,sans-serif'; g.textAlign = ch % 2 ? 'left' : 'right';
+    g.fillText(ch % 2 ? `${NAMES[ch]} sound \u2192` : `\u2190 ${NAMES[ch]} sound`, ch % 2 ? 4 : w - 4, 14);
+  });
+  g.strokeStyle = soft; g.beginPath(); g.moveTo(X(-HALF), base); g.lineTo(X(HALF), base); g.stroke();
+  g.fillStyle = soft; g.textAlign = 'center'; g.fillText('beam, seen by the light (7.5 mm wide)', w / 2, h - 8);
+}
+
+const scene = new Scene($('scene'), { yaw: -.38, pitch: .3, dist: 100, near: 45, far: 220, base: 98, width: 76, height: 25, target: [28, -2.4, 0] }, () => draw(true));
+function drawScene(now) {
+  scene.begin();
+  const steel = css('--soft'), ink = css('--ink'), beam = css('--accent'), glass = css('--c0');
+  const at = { A: 0, L1: 8, L2: 24, B: 32, L3: 40, focus: 56 }, camera = at.focus + (now.z + (state.step === 4 ? -3000 : 0)) / 900;
+  // Paraxial rays through the bench. Angles are exaggerated; the relay flips the image.
+  const trace = (axis, start) => {
+    let y = start, a = 0, z = -9; const out = [[z, y]], go = to => { y += a * (to - z); z = to; out.push([z, y]); };
+    go(at.A); a += SIDE[2 * axis] * now.df[2 * axis] * .021; go(at.L1); a -= y / 8;
+    go(16); go(at.L2); a -= y / 8; go(at.B); a -= SIDE[2 * axis + 1] * now.df[2 * axis + 1] * .021;
+    go(at.L3); a -= y / 16; for (const q of [44, 48, 52, 55]) go(q);
+    go(Math.max(55.1, camera)); return out;
+  };
+  const rays = [0, 1].map(k => [trace(k, -1.52), trace(k, 1.52)]);
+  const ring = i => Array.from({ length: 14 }, (_, k) => {
+    const c = Math.cos(k * Math.PI / 7), s = Math.sin(k * Math.PI / 7), mix = (r, u) => (r[0][i][1] + r[1][i][1]) / 2 + u * (r[1][i][1] - r[0][i][1]) / 2;
+    return [rays[0][0][i][0], mix(rays[1], s), mix(rays[0], c)];
+  });
+  const n = rays[0][0].length;
+  for (let i = 1; i < n; i++) { const p = ring(i - 1), q = ring(i); for (let k = 0; k < 14; k++) scene.poly([p[k], p[(k + 1) % 14], q[(k + 1) % 14], q[k]], rgba(beam, .13)); }
+
+  // Table and rails
+  scene.line([[-9, -7.5, 0], [64, -7.5, 0]], rgba(steel, .5), 2, -50);
+  for (const x of [at.L1, at.L2, at.L3]) { scene.disc([x, 0, 0], 4.6, glass, .16); scene.line([[x, -4.6, 0], [x, -7.5, 0]], rgba(steel, .7), 2, -20); }
+  for (const pair of ['A', 'B']) {
+    const s = pair === 'A' ? now.A : now.B, o = pair === 'A' ? bench.offA : bench.offB, flip = pair === 'A' ? 1 : -1;
+    const dx = flip * (s[0] + o[0]) / 1e3, dy = flip * (s[1] + o[1]) / 1e3, x0 = at[pair];
+    const live = state.step === 1 && now.scan.pair === pair;
+    scene.box([x0, -6.6 + dy * .5, dx * .5], [2.6, .45, 5.4], live ? beam : steel, live ? .5 : .28, -8);
+    [0, 1].forEach(axis => {
+      const ch = 2 * axis + (pair === 'B' ? 1 : 0), x = x0 + (axis ? 1.1 : -1.1), color = css('--c' + ch), pt = v => axis ? [x, dy + v, dx] : [x, dy, dx + v];
+      scene.box([x, dy, dx], [.55, 3.75, 3.75], color, .13);
+      // Sound: planes of constant phase, or one slab per pulse. In the lab frame both run the same way.
+      const slab = (v, alpha) => { const c = pt(v), e = 3.7; scene.poly(axis ? [[x - .5, c[1], dx - e], [x + .5, c[1], dx - e], [x + .5, c[1], dx + e], [x - .5, c[1], dx + e]] : [[x - .5, dy - e, c[2]], [x + .5, dy - e, c[2]], [x + .5, dy + e, c[2]], [x - .5, dy + e, c[2]]], rgba(color, alpha), rgba(color, Math.min(1, alpha + .15))); };
+      for (let v = -3.6; v <= 3.6; v += .3) {
+        if (now.pulses && now.drives[ch] !== steadyDrive) { const loc = flip * v * 1e3, a = now.drives[ch](slow - bench.delay[ch] - SIDE[ch] * loc / SOUND)[0]; if (a > .12) slab(v, .75 * a); }
+        else { const w = 1.2 * (1 + now.df[ch] * .05); if (Math.abs(((v + slow * .4) / w % 1 + 1) % 1 - .5) < .15 / w) slab(v, .3); }
+      }
+      scene.label([x, dy + 3.75, dx], NAMES[ch], ink, -8);
+    });
+    scene.label([x0, -7.5, 5.4], `Pair ${pair} on XY stage`, steel, 20);
+  }
+  scene.box([camera + .9, 0, 0], [.8, 2.8, 2.8], steel, .55); scene.poly([[camera, -2, -2], [camera, 2, -2], [camera, 2, 2], [camera, -2, 2]], rgba(ink, .55), ink);
+  scene.box([camera + .9, -6.6, 0], [2.2, .45, 3.4], state.step === 0 ? beam : steel, state.step === 0 ? .5 : .28, -8);
+  scene.line([[camera + .9, -2.8, 0], [camera + .9, -6.2, 0]], rgba(steel, .8), 3);
+  scene.label([16, -7.5, 5.4], '4f relay', steel, 20); scene.label([at.L3, 4.6, 0], 'Final lens', steel, -10);
+  scene.label([camera + .9, -7.5, 4], 'Camera on z stage', steel, 20); scene.label([-9, 1.6, 0], 'Laser', steel, -10);
+  scene.end();
+}
+
+let toFraction = null;
+function draw(sceneOnly) {
+  if ($('bench').hidden) return;
+  const now = setup(), { s, scan, x } = now;
+  drawScene(now); drawStrip(now);
+  if (sceneOnly) return;
+  drawCamera(now);
+  const color = scan.ch !== undefined ? css('--c' + scan.ch) : css('--ink'), div = scan.div, X = scan.x.map(v => v / div);
+  const top = [1, 3].includes(state.step) ? Math.max(...scan.y) : 1, series = [];
+  if (scan.raw) series.push({ x: X, y: scan.raw, color: css('--accent'), name: 'uncalibrated' }, { x: X, y: scan.y, color: css('--c0'), name: 'calibrated' });
+  else {
+    if (scan.curve) { const fine = grid(scan.x[0], scan.x[scan.x.length - 1], 200); series.push({ x: fine.map(v => v / div), y: fine.map(v => scan.curve(v) / top), color: rgba(css('--soft'), .8), width: 1.5 }); }
+    series.push({ x: X, y: scan.y.map(v => v / top), color, dots: true });
+  }
+  const shown = scan.raw && found.show === 'raw' ? scan.raw : scan.y, k = state.at * (scan.x.length - 1), i = Math.min(scan.x.length - 2, Math.floor(k));
+  const reach = Math.max(3, ...scan.y.map(Math.abs)) * 1.1, range = state.step === 2 ? { y0: -reach, y1: reach } : {};
+  toFraction = chart($('plot'), series, { xlabel: `${s.knob.toLowerCase()} (${scan.unit})`, ylabel: scan.ylabel || s.ylabel, zero: true, ...range, mark: [x / div, (shown[i] + (k - i) * (shown[i + 1] - shown[i])) / top] });
+  $('title').textContent = s.title; $('text').textContent = s.text; $('knob').textContent = s.knob; $('scrub').value = state.at;
+  $('value').textContent = `${(x / div).toFixed(2)} ${scan.unit}`;
+  $('caption').textContent = caption(scan);
+}
+function caption(scan) {
+  if (state.step === 2) return `${scan.name} moves the tweezer ${(K0 / scan.ratio).toFixed(2)} um per MHz. Nominal is ${K0.toFixed(2)}.`;
+  if (state.step === 4) { const pp = v => (Math.max(...v)).toFixed(1); return state.scan ? 'The light is averaged over the beat between overlapping tones.' : `Largest error: ${pp(scan.raw)} um before, ${pp(scan.y)} um after. The spot radius is 17 um.`; }
+  if (state.step === 3 && !scan.gate && scan.axis !== undefined) return `Best at ${scan.best.toFixed(3)} us. On the table both sounds run the same way; the relay flips the image, so the light sees them collide.`;
+  return `Best at ${(scan.best / scan.div).toFixed(scan.unit === 'us' ? 3 : 2)} ${scan.unit}.`;
+}
+
+function controls() {
+  $('steps').innerHTML = steps.map((s, i) => `<button data-i="${i}" aria-pressed="${i === state.step}">${s.title}</button>`).join('');
+  const list = steps[state.step].scans, extra = state.step === 4 ? `<button data-show="${found.show === 'raw' ? 'cal' : 'raw'}">${found.show === 'raw' ? 'Camera: uncalibrated' : 'Camera: calibrated'}</button>` : '';
+  $('scans').innerHTML = (list.length > 1 ? list.map((s, i) => `<button data-i="${i}" aria-pressed="${i === state.scan}">${s.name}</button>`).join('') : '') + extra;
+  $('run').textContent = playing ? 'Stop' : 'Run all steps';
+  results();
+}
+function select(step, scan = 0, at) {
+  state = { step, scan, at: at ?? .5 };
+  const s = steps[step].scans[scan];
+  if (at === undefined && s.best !== undefined) state.at = Math.max(0, Math.min(1, (s.best - s.x[0]) / (s.x[s.x.length - 1] - s.x[0])));
+  controls(); draw();
+}
+function stop() { playing = null; controls(); }
+$('steps').onclick = e => { if (e.target.dataset.i) { stop(); select(+e.target.dataset.i); } };
+$('scans').onclick = e => {
+  const d = e.target.dataset; if (d.show) { found.show = d.show; controls(); draw(); } else if (d.i) { stop(); select(state.step, +d.i); }
+};
+$('scrub').oninput = e => { if (playing) stop(); state.at = +e.target.value; draw(); };
+const drag = e => { if (e.buttons && toFraction) { if (playing) stop(); state.at = toFraction(e.offsetX); draw(); } };
+$('plot').onpointerdown = $('plot').onpointermove = drag;
+$('new').onclick = () => { stop(); newBench(false); select(state.step); };
+$('ideal').onclick = () => { stop(); newBench(true); select(state.step); };
+$('run').onclick = () => { if (playing) return stop(); found = new Set(); playing = { hold: 0 }; select(0, 0, 0); };
+
+let before = 0;
+function tick(t) {
+  const dt = Math.min(.05, (t - before) / 1e3); before = t;
+  if (!$('bench').hidden) {
+    slow += dt * (state.step === 3 ? 2.2 : 1.5); if (state.step === 3 && slow > 7) slow = -7;
+    if (playing) {
+      const s = steps[state.step], scan = s.scans[state.scan];
+      if (state.at < 1 && !playing.hold) { state.at = Math.min(1, state.at + dt / (s.scans.length > 1 ? 1.3 : 2.5)); draw(); }
+      else if (!playing.hold) { playing.hold = .6; if (scan.best !== undefined) state.at = (scan.best - scan.x[0]) / (scan.x[scan.x.length - 1] - scan.x[0]); draw(); }
+      else if ((playing.hold -= dt) <= 0) {
+        playing.hold = 0;
+        if (state.scan + 1 < s.scans.length) select(state.step, state.scan + 1, 0);
+        else { found.add(state.step); if (state.step < 4) select(state.step + 1, 0, 0); else stop(); }
+      } else draw(true);
+    } else if (!quiet) draw(true);
+  }
+  requestAnimationFrame(tick);
+}
+newBench(false); select(3); requestAnimationFrame(tick);
+addEventListener('resize', () => draw());
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw());
+$('tab-bench').onclick = $('tab-fly').onclick = e => {
+  const fly = e.target.id === 'tab-fly';
+  $('bench').hidden = fly; $('fly').hidden = !fly;
+  $('tab-bench').setAttribute('aria-selected', !fly); $('tab-fly').setAttribute('aria-selected', fly);
+  if (fly) drawFly(true); else draw();
+};
+</script>
+<script>
+// The flight view: a path and the tones that make it.
+'use strict';
+const KF = LAMBDA * 6500 / SOUND, ETA = .25, BAND = 20;
+const ease = u => u ** 3 * (10 - 15 * u + 6 * u * u);
+const PATHS = {
+  'Lift, carry, set down': {
+    f: (u, z) => u < 1 / 3 ? [-15, 0, z * ease(3 * u)] : u < 2 / 3 ? [-15 + 30 * ease(3 * u - 1), 0, z] : [15, 0, z * ease(3 - 3 * u)],
+    code: (z, t) => `t = ${t} / 3\npath = (ak.line((-15, 0, 0), (-15, 0, ${z}), t)\n        + ak.line((-15, 0, ${z}), (15, 0, ${z}), t)\n        + ak.line((15, 0, ${z}), (15, 0, 0), t))`,
+  },
+  'Diagonal climb': { f: (u, z) => [-20 + 40 * ease(u), 12 - 24 * ease(u), z * ease(u)], code: (z, t) => `path = ak.line((-20, 12, 0), (20, -12, ${z}), ${t})` },
+  Helix: { f: (u, z) => { const s = ease(u), a = 4 * Math.PI * s; return [14 * Math.cos(a), 14 * Math.sin(a), z * s]; }, code: (z, t) => `path = ak.helix(radius=14, height=${z}, turns=2, duration=${t})` },
+  'Figure of eight': { f: (u, z) => [18 * Math.sin(2 * Math.PI * u), 10 * Math.sin(4 * Math.PI * u), z * (1 - Math.cos(2 * Math.PI * u)) / 2], code: (z, t) => `w = 2 * np.pi / ${t}\npath = ak.parametric(lambda t: (18 * np.sin(w * t), 10 * np.sin(2 * w * t),\n                                ${z} * (1 - np.cos(w * t)) / 2), ${t})` },
+};
+$('path').innerHTML = Object.keys(PATHS).map(k => `<option>${k}</option>`).join('');
+let plan, clock = 0, running = !quiet;
+
+function makePlan() {
+  const p = PATHS[$('path').value], z = +$('z').value, T = +$('dur').value, N = 1200;
+  const pts = Array.from({ length: N + 1 }, (_, i) => p.f(i / N, z)), G = [0], c = LAMBDA / (2 * KF * KF);
+  for (let i = 1; i <= N; i++) G.push(G[i - 1] + c * (pts[i][2] + pts[i - 1][2]) / 2 * T / N);
+  const side = Math.max(...pts.flatMap(q => [Math.abs(q[0]), Math.abs(q[1])])) / KF, span = Math.max(...G) - Math.min(...G);
+  const fading = side + span > BAND, step = fading ? (BAND - side) / (1 + ETA) : BAND, rest = -(Math.max(...G) + Math.min(...G)) / 2 / step;
+  plan = { p, z, T, N, pts, G, fading, step, xi: fading ? [-.25, .25] : [rest, rest] };
+  plan.fade = ETA * step / (c * z || 1e-9);
+  $('zv').textContent = `${z} um`; $('tv').textContent = `${T} us`;
+  $('flynote').textContent = !fading ? 'This move is short enough for one plain sweep per channel: no hand-overs and no shadows.'
+    : `Tones are ${step.toFixed(1)} MHz apart, so the weak shadow tweezers that appear during a hand-over sit ${(KF * step).toFixed(0)} um away, off this grid. The fastest hand-over takes ${plan.fade.toFixed(0)} us; sound needs ${TAU.toFixed(1)} us to cross the crystal.${plan.fade < 2 * TAU ? ' That is under two crossings, so the trap depth will dip.' : ''}`;
+  $('code').textContent = `import numpy as np\nimport aodlkit as ak\n\n${p.code(z, T)}\nak.make_waveforms(path).save("move.npz")`;
+}
+// Audible tones of one axis at sample i: [slot, position on the ladder, amplitude].
+function tones(i, axis) {
+  if (!plan.fading) return [[0, plan.G[i] / plan.step + plan.xi[axis], 1]];
+  const g = plan.G[i] / plan.step + plan.xi[axis], out = [];
+  for (let n = Math.ceil(-g - .7); n <= -g + .7; n++) {
+    const a = Math.sqrt(Math.max(0, Math.cos(Math.PI / 2 * Math.min(1, Math.max(0, (Math.abs(g + n) - .5 * (1 - ETA)) / ETA)))));
+    if (a > .01) out.push([n, g + n, a]);
+  }
+  return out;
+}
+
+const sky = new Scene($('sky'), { yaw: -.6, pitch: .42, dist: 150, near: 60, far: 320, base: 148, width: 88, height: 48, target: [0, 6, 0] }, () => drawFly(false));
+function drawSky(i) {
+  sky.begin();
+  const ink = css('--ink'), soft = css('--soft'), red = css('--accent'), P = ([x, y, z]) => [x, 1.6 * z, -y];
+  for (let v = -30; v <= 30; v += 10) for (const l of [[[v, -20, 0], [v, 20, 0]], ...(Math.abs(v) <= 20 ? [[[-30, v, 0], [30, v, 0]]] : [])]) sky.line(l.map(P), rgba(soft, .3), 1, -99);
+  sky.line([[-30, -20, 0], [-30, -20, 12]].map(P), rgba(soft, .8), 1); for (const z of [0, 4, 8, 12]) sky.label(P([-32.5, -20, z]), `${z}`, soft, 4);
+  sky.label(P([-30, -20, 12]), 'z (um)', soft, -14); sky.label(P([0, -25, 0]), 'x (um), 10 um grid', soft); sky.label(P([36, 0, 0]), 'y', soft);
+  for (let k = 0; k < plan.N; k += 10) sky.line([plan.pts[k], plan.pts[k + 10]].map(P), k < i ? ink : rgba(soft, .7), k < i ? 2.5 : 1.5);
+  const [x, y, z] = plan.pts[i]; sky.line([[x, y, 0], [x, y, z]].map(P), rgba(soft, .7), 1, 0, [3, 3]);
+  const spot = (cx, cy) => { // The hourglass of a focused beam, widened to be visible.
+    const R = h => .9 * Math.sqrt(1 + (h / 4.7) ** 2), ring = h => Array.from({ length: 12 }, (_, k) => P([cx + R(h) * Math.cos(k * Math.PI / 6), cy + R(h) * Math.sin(k * Math.PI / 6), z + h]));
+    for (let h = -7.5; h < 7.5; h += 1.5) { const a = ring(h), b = ring(h + 1.5); for (let k = 0; k < 12; k++) sky.poly([a[k], a[(k + 1) % 12], b[(k + 1) % 12], b[k]], rgba(red, 0.3 / Math.sqrt(1 + (h / 4.7) ** 2))); }
+    const q = sky.project(P([cx, cy, z])); sky.add(1e5, g => { g.fillStyle = red; g.beginPath(); g.arc(q[0], q[1], 5, 0, 7); g.fill(); });
+  };
+  spot(x, y);
+  sky.end();
+}
+function drawTones(i) {
+  const [g, w, h] = fitCanvas($('tones')), L = 46, R = 10, soft = css('--soft'), X = k => L + k / plan.N * (w - L - R);
+  g.font = '13px "Helvetica Neue",Arial,sans-serif';
+  [0, 1].forEach(axis => {
+    const top = 24 + axis * (h - 30) / 2, H = (h - 30) / 2 - 34, Y = f => top + H - (f + 10) / 20 * H;
+    g.fillStyle = rgba(soft, .16);
+    for (let k = 0, from = null; k <= plan.N; k += 4) {
+      const busy = tones(k, axis).length > 1;
+      if (busy && from === null) from = k;
+      if (from !== null && (!busy || k === plan.N)) { g.fillRect(X(from), top, X(k) - X(from), H); from = null; }
+    }
+    g.strokeStyle = css('--line'); g.fillStyle = soft; g.textAlign = 'right';
+    for (const f of [-10, 0, 10]) { g.beginPath(); g.moveTo(L, Y(f)); g.lineTo(w - R, Y(f)); g.stroke(); g.fillText(100 + f, L - 7, Y(f) + 4); }
+    g.textAlign = 'left'; g.fillText('MHz', 4, top - 9);
+    let nx = L; [2 * axis, 2 * axis + 1].forEach(ch => { g.fillStyle = css('--c' + ch); g.fillRect(nx, top - 18, 10, 10); g.fillStyle = css('--ink'); g.fillText(NAMES[ch], nx + 15, top - 9); nx += 52; });
+    [2 * axis, 2 * axis + 1].forEach(ch => {
+      const color = css('--c' + ch), at = (k, l) => SIDE[ch] * plan.pts[k][axis] / (2 * KF) + l * plan.step; g.lineWidth = ch % 2 ? 2 : 5; // A wide under B narrow, so that both show where they coincide
+      for (let k = 0; k < plan.N; k += 4) { const next = new Map(tones(k + 4, axis).map(v => [v[0], v])); for (const [n, l, a] of tones(k, axis)) { const m = next.get(n); if (!m) continue; g.strokeStyle = rgba(color, a * a); g.beginPath(); g.moveTo(X(k), Y(at(k, l))); g.lineTo(X(k + 4), Y(at(k + 4, m[1]))); g.stroke(); } }
+    });
+    g.lineWidth = 1; g.strokeStyle = css('--ink'); g.beginPath(); g.moveTo(X(i), top); g.lineTo(X(i), top + H); g.stroke();
+  });
+  g.fillStyle = soft; g.textAlign = 'center'; for (let k = 0; k <= 4; k++) g.fillText(k < 4 ? k * plan.T / 4 : `${plan.T} us`, Math.min(X(k * plan.N / 4), w - 24), h - 8);
+}
+function drawFly(fresh) {
+  if ($('fly').hidden) return;
+  if (fresh) makePlan();
+  const i = Math.round(clock * plan.N); $('now').value = clock; $('nv').textContent = `${(clock * plan.T).toFixed(0)} us`;
+  drawSky(i); drawTones(i);
+}
+$('path').onchange = $('z').oninput = $('dur').oninput = () => drawFly(true);
+$('now').oninput = e => { running = false; clock = +e.target.value; label(); drawFly(false); };
+const label = () => { $('play').textContent = running ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', running); };
+$('play').onclick = () => { running = !running; label(); };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select the text to copy it'; } setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500); };
+let prior = 0;
+(function loop(t = 0) { const dt = Math.min(.05, (t - prior) / 1e3); prior = t; if (running && plan && !$('fly').hidden) { clock = (clock + dt / 8) % 1; drawFly(false); } requestAnimationFrame(loop); })();
+label(); addEventListener('resize', () => drawFly(false));
+</script>
+<script>
+// The core idea on one axis: notes heard across the beam, and where the rays go.
+'use strict';
+const KNOBS = ['noteA', 'sweepA', 'noteB', 'sweepB'], KI = LAMBDA * 6500 / SOUND;
+const PRESETS = {
+  'At rest': [0, 0, 0, 0],
+  'Move with B only': [0, 0, .5, 1.2],
+  'Move with the pair': [-.25, -.6, .25, .6],
+  'Hold a height': [0, .6, 0, .6],
+};
+$('presets').innerHTML = Object.keys(PRESETS).map(k => `<button>${k}</button>`).join('');
+function setKnobs(values) { KNOBS.forEach((k, i) => { $(k).value = values[i]; }); drawIdea(); }
+for (const b of $('presets').children) b.onclick = () => setKnobs(PRESETS[b.textContent]);
+KNOBS.forEach(k => { $(k).oninput = () => drawIdea(); });
+
+function drawIdea() {
+  if ($('idea').hidden) return;
+  const [nA, sA, nB, sB] = KNOBS.map(k => +$(k).value), rA = sA / 10, rB = sB / 10; // MHz, MHz per us
+  const x = KI * (nB - nA), z = KI * 6500 / SOUND * (rA + rB), speed = KI * (rB - rA);
+  const signed = v => (Math.abs(v) < .005 ? 0 : v).toFixed(2);
+  $('noteAv').textContent = `${(100 + nA).toFixed(2)} MHz`; $('noteBv').textContent = `${(100 + nB).toFixed(2)} MHz`;
+  $('sweepAv').textContent = `${signed(sA)} MHz per 10 us`; $('sweepBv').textContent = `${signed(sB)} MHz per 10 us`;
+  const flat = Math.abs(z) < .4, still = Math.abs(speed) < .04;
+  $('verdict').textContent = flat && still ? 'The gap is even and steady: a tweezer at rest.'
+    : flat ? 'Both lines tilt together, so the gap is even: the tweezer moves and stays sharp in the plane.'
+    : still ? 'The lines tilt opposite ways, so the gap is a wedge. A wedge is a lens: the tweezer sits still, out of the plane.'
+    : 'The gap is a wedge while the tweezer moves: it leaves the plane. If the other axis does not match, that is astigmatism.';
+  $('where').textContent = `x = ${x.toFixed(1)} um, height = ${(Math.abs(z) < .05 ? 0 : z).toFixed(1)} um, speed = ${(Math.abs(speed) < .005 ? 0 : speed).toFixed(2)} m/s`;
+
+  const font = '13px "Helvetica Neue",Arial,sans-serif', soft = css('--soft'), ink = css('--ink'), red = css('--accent');
+  { // Notes heard across the beam.
+    const [g, w, h] = fitCanvas($('notes')), L = 46, X = q => L + (q / BEAM + 1) / 2 * (w - L - 12), Y = f => 28 + (1.7 - f) / 3.4 * (h - 74);
+    const A = q => nA + rA * q / SOUND, B = q => nB - rB * q / SOUND;
+    g.font = font; g.strokeStyle = css('--line'); g.fillStyle = soft; g.textAlign = 'right';
+    g.lineWidth = 1;
+    for (const f of [-1, 0, 1]) { g.beginPath(); g.moveTo(L, Y(f)); g.lineTo(w - 12, Y(f)); g.stroke(); g.fillText(100 + f, L - 7, Y(f) + 4); }
+    g.textAlign = 'left'; g.fillText('MHz heard', 4, 14);
+    g.fillStyle = rgba(soft, .2); g.beginPath(); g.moveTo(X(-BEAM), Y(A(-BEAM))); g.lineTo(X(BEAM), Y(A(BEAM))); g.lineTo(X(BEAM), Y(B(BEAM))); g.lineTo(X(-BEAM), Y(B(-BEAM))); g.fill();
+    [[A, '--c0', 6], [B, '--c1', 3]].forEach(([f, c, width]) => { g.strokeStyle = css(c); g.lineWidth = width; g.beginPath(); g.moveTo(X(-BEAM), Y(f(-BEAM))); g.lineTo(X(BEAM), Y(f(BEAM))); g.stroke(); });
+    g.fillStyle = css('--c0'); g.fillRect(w - 110, 5, 10, 10); g.fillStyle = css('--c1'); g.fillRect(w - 56, 5, 10, 10);
+    g.fillStyle = ink; g.fillText('A', w - 95, 14); g.fillText('B', w - 41, 14);
+    g.fillStyle = soft; g.textAlign = 'center'; g.fillText('position across the 3 mm beam', (L + w) / 2, h - 10);
+    g.textAlign = 'left'; g.fillText('sound of B \u2192', L, h - 28); g.textAlign = 'right'; g.fillText('\u2190 sound of A', w - 12, h - 28);
+  }
+  { // Rays near the focus, to scale with each other.
+    const [g, w, h] = fitCanvas($('rays')), X = v => 14 + (v + 26) / 52 * (w - 28), Y = u => (h - 24) / 2 - u / 22 * (h - 24) / 2;
+    g.font = font; g.setLineDash([3, 4]); g.strokeStyle = soft; g.beginPath(); g.moveTo(X(0), 18); g.lineTo(X(0), h - 24); g.stroke(); g.setLineDash([]);
+    g.save(); g.beginPath(); g.rect(0, 0, w, h - 24); g.clip(); g.strokeStyle = rgba(red, .6); g.lineWidth = 1.5;
+    for (let k = -5; k <= 5; k++) { const q = k / 5 * BEAM, at = v => x + q * (v - z) / 6500; g.beginPath(); g.moveTo(X(-26), Y(at(-26))); g.lineTo(X(26), Y(at(26))); g.stroke(); }
+    g.fillStyle = red; g.beginPath(); g.arc(X(z), Y(x), 5, 0, 7); g.fill(); g.restore();
+    g.fillStyle = soft; g.textAlign = 'center'; g.fillText('the plane', X(0), 13);
+    for (const v of [-20, -10, 0, 10, 20]) g.fillText(v ? v : '0', X(v), h - 8);
+    g.textAlign = 'left'; g.fillText('height (um)', 4, h - 24);
+  }
+}
+$('tab-idea').onclick = () => {
+  for (const name of ['bench', 'fly', 'idea']) { $(name).hidden = name !== 'idea'; $('tab-' + name).setAttribute('aria-selected', name === 'idea'); }
+  drawIdea();
+};
+for (const name of ['bench', 'fly']) $('tab-' + name).addEventListener('click', () => { $('idea').hidden = true; $('tab-idea').setAttribute('aria-selected', false); });
+setKnobs(PRESETS['Move with the pair']);
+addEventListener('resize', drawIdea);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawIdea);
+if (location.hash === '#idea') $('tab-idea').click();
+</script>
+</body>
+</html>
