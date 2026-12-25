@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Quick guide (`docs/guide.md`) and overview diagrams (`docs/overview.md`).
+- Tutorial animations now trace the laser through the crystals and lenses, run slower and pause on the key moment.
+
 ## 0.2.0
 
 - Four tutorial notebooks with animations, and a "core idea" view on the web page.

@@ -11,6 +11,10 @@ The method is that of Lu et al., [arXiv:2510.11451](https://arxiv.org/abs/2510.1
 
 ![The bench](docs/figures/layout.png)
 
+![What it does](docs/figures/overview_what.png)
+
+**New here?** Read the [quick guide](docs/guide.md) to get going, or the [overview](docs/overview.md) to see how everything is organised.
+
 ## Try it without installing anything
 
 Open [`web/aodl_bench.html`](web/aodl_bench.html) in a browser (download it first if you are reading this on a website). It is one offline file with a 3D model of the bench: watch pulses of sound collide, drag every calibration scan by hand, fly a tweezer along a path, or play with the core idea using four sliders.
@@ -100,6 +104,8 @@ Lengths are for the 100 mm camera lens, where the tweezer radius is 17 um. A cal
 
 ## Documentation
 
+- [Quick guide](docs/guide.md): recipes for the common jobs, and what error messages mean
+- [Overview](docs/overview.md): diagrams of what it does and how the code is organised
 - [Tutorials](tutorials): the concepts, step by step
 - [Limits](docs/limits.md): what the device cannot do, with numbers
 - [Theory](docs/theory.md): the formulas, sign conventions and design choices
